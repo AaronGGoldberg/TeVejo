@@ -1,0 +1,81 @@
+name: TeVejo Pages
+on:
+  push:
+    branches: [feat/github-pages-demo, main]
+    paths: ['pages/**', '.github/workflows/pages-demo.yml', 'src/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tevejo-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pip install -r src/backend_django/requirements.txt
+      - run: bash pages/build.sh
+      - name: Testar a demonstração sem API
+        run: |
+          npm ci --prefix testes/e2e
+          (cd testes/e2e && npx playwright install --with-deps chromium)
+          python -m http.server 8081 --directory out &
+          node pages/test.cjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out/TeVejo
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/feat/github-pages-demo'
+        with:
+          name: site
+          path: out/TeVejo
+  preview:
+    needs: build
+    if: github.ref == 'refs/heads/feat/github-pages-demo'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+      - name: Preparar branch apenas com a saída estática
+        run: |
+          if git show-ref --verify --quiet refs/remotes/origin/pages-dist; then
+            git switch -c pages-dist origin/pages-dist
+            git rm -r .
+          else
+            git switch --orphan pages-dist
+          fi
+          cp -R "$RUNNER_TEMP/site/." .
+          touch .nojekyll
+          git add -f .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "build(pages): gerar demonstração de ${GITHUB_SHA:0:7}"
+          git push origin HEAD:pages-dist
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publish
