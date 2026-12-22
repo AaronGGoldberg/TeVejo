@@ -98,6 +98,13 @@
   window.demoRequest = (method, url, body) => {
     const next = queue.then(async () => {
       const data = await ready;
+      // Fora do IndexedDB para funcionar também em perfis salvos antes desta versão.
+      if (new URL(url, location.origin).pathname === "/api/sobre-nos/bastidores/") {
+        check(method === "GET" && current(data), "Escolha um perfil para abrir os bastidores.");
+        const res = await fetch(new URL("bastidores.json", document.baseURI));
+        check(res.ok, "Não foi possível carregar a história do TeVejo.");
+        return res.json();
+      }
       const write = method !== "GET";
       const draft = write ? structuredClone(data) : data;
       const result = route(
