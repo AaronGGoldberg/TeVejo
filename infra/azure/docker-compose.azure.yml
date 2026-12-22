@@ -1,0 +1,48 @@
+# Compose do AZURE APP SERVICE (Web App for Containers, modo "Docker Compose").
+#
+# Não é usado com "docker compose up": é a configuração que o pipeline
+# (.github/workflows/cd-azure.yml) envia ao App Service. Antes do envio, o
+# pipeline troca __DOCKERHUB_USERNAME__ e __TAG__ pelo usuário do Docker Hub e
+# pela versão da release (ex.: v1.0.0).
+#
+# Diferenças em relação ao docker-compose.yml local (o App Service ignora ou
+# não aceita build, env_file, depends_on, healthcheck e networks):
+#   - só imagens já publicadas, com tag semântica;
+#   - as variáveis sensíveis NÃO ficam aqui: vêm das "Configurações de
+#     aplicativo" do App Service, que viram variáveis de ambiente em todos os
+#     containers (POSTGRES_DB/USER/PASSWORD servem ao Postgres e ao Django);
+#   - só o frontend (nginx, porta 80) recebe tráfego da internet. backend e db
+#     ficam na rede interna, alcançados pelo nome do serviço.
+
+version: "3.3"
+
+services:
+  frontend:
+    image: __DOCKERHUB_USERNAME__/tevejo-frontend:__TAG__
+    restart: always
+    ports:
+      - "80:80"
+    environment:
+      BACKEND_HOST: backend:8000
+      # O App Service manda o IP de quem acessa (sem a porta) neste header.
+      REAL_IP_HEADER: X-Client-IP
+
+  backend:
+    image: __DOCKERHUB_USERNAME__/tevejo-backend:__TAG__
+    restart: always
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      DJANGO_MEDIA_ROOT: /app/media
+    volumes:
+      - media:/app/media
+
+  db:
+    image: postgres:16-alpine
+    restart: always
+    volumes:
+      - db_data:/var/lib/postgresql/data   # volume nomeado do banco
+
+volumes:
+  db_data:
+  media:

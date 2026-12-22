@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Chave e cartão ao lado de uma bolsa aberta.">
+  <rect width="800" height="600" fill="#FFF6E6"/>
+  <circle cx="102" cy="100" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="698" cy="150" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#F5E0B4"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(315 359) scale(1.5)"><path d="M-22-68V-84Q0-110 22-84V-68" fill="none"/><rect x="-57" y="-72" width="114" height="117" rx="24" fill="#635AE0"/><rect x="-39" y="-8" width="78" height="44" rx="12" fill="#F2C14E"/><path d="M-24 5h48" fill="none"/></g>
+    <g transform="translate(534 363) scale(0.85)"><circle cx="-39" cy="-14" r="35" fill="#F2C14E"/><circle cx="-39" cy="-14" r="12" fill="#FFFCF7"/><path d="M-10-21H71V-2H50V14H31V-2H-10Z" fill="#F2C14E"/></g>
+    <g transform="translate(537 256) scale(0.83)"><rect x="-82" y="-48" width="164" height="96" rx="12" fill="#FFFCF7"/><circle cx="-42" cy="-1" r="13" fill="#F2C14E"/><path d="M-14 -14h62" fill="none"/><path d="M-15 16h43" fill="none"/></g>
+  </g>
+</svg>

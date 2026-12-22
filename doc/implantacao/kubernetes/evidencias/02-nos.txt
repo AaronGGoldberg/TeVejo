@@ -1,0 +1,5 @@
+$ kubectl get nodes -o wide
+NAME                  STATUS   ROLES           AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNE
+k3d-tevejo-agent-0    Ready    <none>          43m   v1.35.5+k3s1   172.26.0.3    <none>        K3s v1.35.5+k3s1   7.0.0
+k3d-tevejo-agent-1    Ready    <none>          43m   v1.35.5+k3s1   172.26.0.4    <none>        K3s v1.35.5+k3s1   7.0.0
+k3d-tevejo-server-0   Ready    control-plane   43m   v1.35.5+k3s1   172.26.0.2    <none>        K3s v1.35.5+k3s1   7.0.0

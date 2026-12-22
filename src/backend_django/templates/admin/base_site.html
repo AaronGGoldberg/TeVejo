@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | TeVejo{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Radio+Canada:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{% static 'admin/css/tevejo-admin.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+{# Painel interno: buscadores não devem indexar. #}
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" type="image/svg+xml" href="{% static 'admin/img/girassol.svg' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name" class="tv-marca">
+  <a href="{% url 'admin:index' %}" class="tv-logo-link">
+    <img src="{% static 'admin/img/logo.svg' %}" alt="TeVejo" height="38">
+    <span>Administração</span>
+  </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block nav-sidebar %}
+{% if user.is_staff and available_apps %}
+  {% include "admin/tv_nav.html" %}
+{% endif %}
+{% endblock %}
+
+{% block responsive %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin/css/painel.css' %}">
+<script defer src="{% static 'admin/js/painel.js' %}"></script>
+{% endblock %}

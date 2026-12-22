@@ -1,0 +1,11 @@
+$ curl -s https://hub.docker.com/v2/repositories/ramoncout0/tevejo-backend/tags  (registry)
+tevejo-backend:
+   latest 2026-12-16T01:57:19
+   dc39c65cc0d2 2026-12-16T01:57:21
+   948623d0a0f6 2026-12-16T01:47:02
+   a39a8e029488 2026-12-16T01:42:59
+tevejo-frontend:
+   latest 2026-12-16T01:56:34
+   dc39c65cc0d2 2026-12-16T01:56:36
+   948623d0a0f6 2026-12-16T01:51:30
+   v1.4.0 2026-12-10T16:02:23

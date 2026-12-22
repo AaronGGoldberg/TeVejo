@@ -1,0 +1,12 @@
+<aside class="tv-libras-lateral" [class.tv-libras-expandido]="libras.aberto()" aria-label="VLibras">
+  <iframe
+    #quadro
+    src="/assets/acessibilidade/vlibras.html"
+    title="Abrir ou fechar tradutor VLibras"
+    sandbox="allow-scripts"
+    referrerpolicy="no-referrer"
+  ></iframe>
+  @if (aviso()) {
+    <p role="status" class="tv-page-card">{{ aviso() }}</p>
+  }
+</aside>

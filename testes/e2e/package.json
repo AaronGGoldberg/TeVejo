@@ -1,0 +1,12 @@
+{
+  "name": "tevejo-e2e",
+  "private": true,
+  "description": "Teste ponta a ponta de saúde (frontend -> backend -> banco) com Playwright",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}

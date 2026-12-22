@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Garrafa reutilizável ao lado de um copo de água.">
+  <rect width="800" height="600" fill="#EAF3FB"/>
+  <circle cx="686" cy="96" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="114" cy="146" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#CFE6F7"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(323 343) scale(1.55)"><rect x="-26" y="-135" width="52" height="35" rx="8" fill="#635AE0"/><path d="M-20-100V-77Q-49-66-49-45V64Q-49 82-32 82H32Q49 82 49 64V-45Q49-66 20-77V-100Z" fill="#5AA6E1"/><rect x="-43" y="-19" width="86" height="45" rx="5" fill="#FFFCF7"/></g>
+    <g transform="translate(527 373) scale(1.35)"><path d="M-55-55H55L40 62H-40Z" fill="#FFFCF7"/><path d="M-48-16Q-22-5 0-16T48-16L39 58H-39Z" fill="#5AA6E1"/></g>
+  </g>
+</svg>

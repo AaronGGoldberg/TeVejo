@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Dois assentos e um cartão com sinal de pausa entre eles.">
+  <rect width="800" height="600" fill="#F4F1FD"/>
+  <circle cx="102" cy="100" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="698" cy="150" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#E9E1F5"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(205 373) scale(1.17)"><rect x="-55" y="-98" width="110" height="87" rx="22" fill="#5AA6E1"/><rect x="-65" y="-17" width="130" height="42" rx="12" fill="#9DCFAA"/><path d="M-45 26L-57 70M45 26L57 70" fill="none"/></g>
+    <g transform="translate(594 373) scale(1.17)"><rect x="-55" y="-98" width="110" height="87" rx="22" fill="#5AA6E1"/><rect x="-65" y="-17" width="130" height="42" rx="12" fill="#9DCFAA"/><path d="M-45 26L-57 70M45 26L57 70" fill="none"/></g>
+    <g transform="translate(400 304) scale(1)"><rect x="-62" y="-75" width="124" height="145" rx="15" fill="#FFFCF7"/><rect x="-28" y="-28" width="17" height="57" rx="5" fill="#635AE0"/><rect x="11" y="-28" width="17" height="57" rx="5" fill="#635AE0"/></g>
+  </g>
+</svg>

@@ -1,0 +1,157 @@
+:host {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.painel {
+  --tom: var(--color-tv-primary-ink);
+  --fundo-tom: color-mix(in srgb, var(--color-tv-primary) 9%, var(--color-tv-card));
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.agenda {
+  --fundo-tom: color-mix(in srgb, #55acaa 13%, var(--color-tv-card));
+  --tom: var(--color-tv-foreground);
+}
+
+.cabecalho {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.cabecalho p,
+.estado,
+time,
+.privado {
+  color: var(--color-tv-muted-fg);
+  font-size: 0.875rem;
+}
+
+.emblema,
+.data {
+  display: grid;
+  place-content: center;
+  border-radius: 0.75rem;
+}
+
+.emblema {
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--fundo-tom);
+  color: var(--tom);
+}
+
+.privado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--color-tv-border);
+  border-radius: 999px;
+}
+
+.colecoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.colecao {
+  padding: 0.75rem;
+  border: 1px solid var(--color-tv-border);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--color-tv-muted) 26%, var(--color-tv-card));
+}
+
+h3 {
+  margin: 0 0 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+h3 i {
+  margin-inline-end: 0.25rem;
+  color: var(--tom);
+}
+
+ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--color-tv-border);
+  border-radius: 0.75rem;
+  background: var(--color-tv-card);
+  color: var(--color-tv-foreground);
+  font-size: 0.925rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--fundo-tom);
+  color: var(--color-tv-foreground);
+  text-decoration: none;
+}
+
+.data {
+  width: 3.25rem;
+  height: 2.75rem;
+  overflow: hidden;
+  background: var(--fundo-tom);
+  color: var(--tom);
+}
+
+.data {
+  text-align: center;
+  line-height: 1.05;
+}
+
+.data strong {
+  font-size: 1.125rem;
+}
+.data span {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+time {
+  display: block;
+  margin-top: 0.18rem;
+  font-weight: 400;
+}
+.seta {
+  color: var(--color-tv-muted-fg);
+  font-size: 0.7rem;
+}
+.estado {
+  padding: 0.45rem 0;
+}
+
+@media (max-width: 640px) {
+  .colecoes {
+    grid-template-columns: 1fr;
+  }
+  .cabecalho {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .privado {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

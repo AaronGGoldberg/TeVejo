@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Livro aberto e lápis de cor para usar durante a espera.">
+  <rect width="800" height="600" fill="#EEF7EF"/>
+  <circle cx="102" cy="100" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="698" cy="150" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#CDE8D4"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(354 333) scale(1.65)"><path d="M0-53Q-53-91-112-70V57Q-54 37 0 74Q54 37 112 57V-70Q53-91 0-53Z" fill="#FFFCF7"/><path d="M0-52V74M-85-43Q-45-54-20-27M20-27Q45-54 85-43M-85-12Q-45-23-20 2M20 2Q45-23 85-12" fill="none"/></g>
+    <g transform="translate(595 355) scale(1.38)"><g transform="rotate(30)"><rect x="-11" y="-86" width="22" height="144" rx="4" fill="#F2C14E"/><path d="M-11 58L0 85 11 58Z" fill="#C68A5E"/><rect x="-11" y="-86" width="22" height="23" rx="4" fill="#E57373"/></g></g>
+  </g>
+</svg>

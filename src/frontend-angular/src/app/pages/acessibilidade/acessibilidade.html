@@ -1,0 +1,115 @@
+<div class="@container max-w-4xl mx-auto space-y-6">
+  <header>
+    <h1 class="tv-page-title">Acessibilidade</h1>
+    <p class="tv-page-subtitle mt-1">Escolha como você prefere ler e navegar no TeVejo.</p>
+  </header>
+
+  <div class="grid gap-4 @min-[42rem]:grid-cols-2">
+    <section class="tv-page-card p-4 sm:p-6 space-y-4" aria-labelledby="titulo-ajustes">
+      <div>
+        <h2 class="tv-section-title" id="titulo-ajustes">Ajustes de tela</h2>
+        <p class="text-sm text-tv-muted-fg mt-1">Os ajustes ficam salvos neste navegador.</p>
+      </div>
+
+      <fieldset class="space-y-2">
+        <legend class="font-semibold">Tamanho do texto</legend>
+        <div class="flex flex-wrap gap-2">
+          @for (tamanho of tamanhos; track tamanho) {
+            <button
+              type="button"
+              class="tv-btn tv-btn-sm"
+              [class.tv-btn-primary]="ajustes.preferencias().tamanho === tamanho"
+              [class.tv-btn-outline]="ajustes.preferencias().tamanho !== tamanho"
+              [attr.aria-pressed]="ajustes.preferencias().tamanho === tamanho"
+              (click)="ajustes.ajustar('tamanho', tamanho); avisoAjustes.set('')"
+            >
+              {{ tamanho }}%
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      <div class="divide-y divide-tv-border">
+        @for (opcao of opcoes; track opcao.chave) {
+          <label class="flex items-center justify-between gap-3 py-2.5 cursor-pointer">
+            <span>
+              <span class="block font-semibold">{{ opcao.nome }}</span>
+              <span class="block text-sm text-tv-muted-fg">{{ opcao.descricao }}</span>
+            </span>
+            <input
+              type="checkbox"
+              class="shrink-0 w-5 h-5 accent-tv-primary"
+              [checked]="ajustes.preferencias()[opcao.chave]"
+              (change)="
+                ajustes.ajustar(opcao.chave, $any($event.target).checked); avisoAjustes.set('')
+              "
+            />
+          </label>
+        }
+      </div>
+      <button type="button" class="tv-btn tv-btn-outline tv-btn-sm" (click)="restaurar()">
+        <i class="fas fa-rotate-left" aria-hidden="true"></i> Restaurar ajustes
+      </button>
+      <p class="text-sm" role="status">{{ avisoAjustes() }}</p>
+    </section>
+
+    <section class="tv-page-card p-4 sm:p-6 space-y-4" aria-labelledby="titulo-leitura">
+      <div>
+        <h2 class="tv-section-title" id="titulo-leitura">Leitura em voz alta</h2>
+        <p class="text-sm text-tv-muted-fg mt-1">
+          A leitura dá preferência à voz em português do dispositivo. Se a lista de vozes ainda
+          estiver carregando, o navegador recebe o pedido em português do Brasil.
+        </p>
+      </div>
+      <p class="rounded-xl bg-tv-secondary p-4">{{ exemplo }}</p>
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          class="tv-btn tv-btn-primary tv-btn-sm"
+          (click)="leitura.lendo() ? leitura.parar() : leitura.ler(exemplo)"
+        >
+          <i
+            class="fas"
+            [class.fa-stop]="leitura.lendo()"
+            [class.fa-volume-high]="!leitura.lendo()"
+            aria-hidden="true"
+          ></i>
+          {{ leitura.lendo() ? 'Parar leitura' : 'Ouvir exemplo' }}
+        </button>
+        <button
+          type="button"
+          class="tv-btn tv-btn-outline tv-btn-sm"
+          [attr.aria-pressed]="leitura.ativada()"
+          (click)="leitura.alternar()"
+        >
+          {{ leitura.ativada() ? 'Desativar leitura de trechos' : 'Ativar leitura de trechos' }}
+        </button>
+      </div>
+      <p class="text-sm text-tv-muted-fg">
+        Com a leitura de trechos ativada, selecione um texto na página e escolha
+        <strong>Ler trecho</strong>.
+      </p>
+      @if (!leitura.ativada()) {
+        <p class="text-sm" role="status">{{ leitura.aviso() }}</p>
+      }
+    </section>
+  </div>
+
+  <section class="tv-page-card p-4 sm:p-6 space-y-3" aria-labelledby="titulo-libras">
+    <h2 class="tv-section-title" id="titulo-libras" data-guia="vlibras-ajuda">Libras</h2>
+    <p class="text-sm text-tv-muted-fg">
+      Ao ativar, o TeVejo carrega o VLibras do Gov.br. Abra o botão azul na lateral e clique nos
+      textos públicos que deseja traduzir. Enquanto o avatar estiver aberto, cada trecho escolhido
+      será enviado ao serviço.
+    </p>
+    <button
+      type="button"
+      class="tv-btn tv-btn-outline tv-btn-sm"
+      (click)="libras.alternarAtivacao()"
+    >
+      {{ libras.ativo() ? 'Desativar VLibras' : 'Ativar VLibras' }}
+    </button>
+  </section>
+
+  <a routerLink="/ajuda" class="tv-link">Ajuda e perguntas frequentes</a>
+</div>

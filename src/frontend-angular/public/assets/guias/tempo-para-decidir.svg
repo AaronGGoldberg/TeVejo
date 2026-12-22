@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Ampulheta e cartão de pausa em uma mesa.">
+  <rect width="800" height="600" fill="#F4F1FD"/>
+  <circle cx="686" cy="96" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="114" cy="146" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#E9E1F5"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(320 327) scale(1.37)"><path d="M-51-93H51Q51-35 12-5Q51 30 51 91H-51Q-51 30-12-5Q-51-35-51-93Z" fill="#FFFCF7"/><path d="M-31 70L0 22 31 70Z" fill="#F2C14E"/><path d="M-64 -94h128" fill="none"/><path d="M-64 92h128" fill="none"/></g>
+    <g transform="translate(547 345) scale(1.22)"><rect x="-62" y="-75" width="124" height="145" rx="15" fill="#FFFCF7"/><rect x="-28" y="-28" width="17" height="57" rx="5" fill="#635AE0"/><rect x="11" y="-28" width="17" height="57" rx="5" fill="#635AE0"/></g>
+  </g>
+</svg>

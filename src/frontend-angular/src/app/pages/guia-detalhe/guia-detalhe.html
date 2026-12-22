@@ -1,0 +1,347 @@
+<div class="max-w-4xl mx-auto space-y-6">
+  <a
+    routerLink="/conteudo-educacional"
+    [queryParams]="{ aba: 'guias' }"
+    class="tv-btn tv-btn-ghost tv-btn-sm -ml-2"
+  >
+    <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i> Guias e Rotinas Visuais
+  </a>
+
+  @if (carregando()) {
+    <div class="tv-loading-row">
+      <span class="tv-dot-loader" aria-hidden="true"><span></span><span></span><span></span></span>
+      Carregando guia…
+    </div>
+  } @else if (erro(); as msg) {
+    <div class="tv-empty tv-card">
+      <img src="/assets/girassol.svg" alt="" class="w-14" aria-hidden="true" />
+      <p class="tv-empty-title">{{ msg }}</p>
+      <a
+        routerLink="/conteudo-educacional"
+        [queryParams]="{ aba: 'guias' }"
+        class="tv-btn tv-btn-secondary tv-btn-sm"
+        >Ver todos os guias</a
+      >
+    </div>
+  }
+
+  @if (guia(); as g) {
+    <header
+      class="tv-card tv-card-marca p-6 sm:p-8 space-y-4"
+      style="background: var(--tv-gradiente-suave)"
+    >
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="tv-badge tv-badge-category">{{ rotuloCaminho(g.caminho) }}</span>
+        @if (foco(); as f) {
+          <span class="tv-badge tv-badge-warning">{{ f.rotulo }}</span>
+        }
+        @if (g.status === 'rascunho') {
+          <span class="tv-badge tv-badge-muted"
+            ><i class="fas fa-pen text-[9px]" aria-hidden="true"></i>Rascunho, só você vê</span
+          >
+        }
+      </div>
+
+      <h1 class="tv-page-title" style="font-size: clamp(1.6rem, 4vw, 2.2rem)">{{ g.titulo }}</h1>
+      @if ((g.revisado_por || '').startsWith('Exemplo de demonstração para testar a aba.')) {
+        <p class="text-sm text-tv-muted-fg">
+          Guia de demonstração. Ainda precisa da revisão da curadoria do TeVejo.
+        </p>
+      }
+      <p class="text-base" style="color: var(--color-tv-muted-fg)">{{ g.resumo }}</p>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        @if (pessoais.logado()) {
+          <button
+            type="button"
+            class="tv-btn tv-btn-secondary tv-btn-sm"
+            (click)="alternarFavorito()"
+            [attr.aria-pressed]="favorito()"
+          >
+            <i
+              [class]="favorito() ? 'fas fa-star' : 'far fa-star'"
+              [style.color]="favorito() ? 'var(--color-tv-girassol)' : null"
+              aria-hidden="true"
+            ></i>
+            {{ favorito() ? 'Nos favoritos' : 'Favoritar' }}
+          </button>
+        } @else {
+          <a routerLink="/login" class="tv-btn tv-btn-secondary tv-btn-sm">Entre para favoritar</a>
+        }
+        @if (g.sou_autor) {
+          <a [routerLink]="['/guias', g.id, 'editar']" class="tv-btn tv-btn-secondary tv-btn-sm">
+            <i class="fas fa-pen" aria-hidden="true"></i> Editar guia
+          </a>
+        }
+        <div class="tv-segmentado ml-auto" role="group" aria-label="Como ver os cartões">
+          <button
+            type="button"
+            class="tv-btn tv-btn-sm"
+            [class.tv-btn-primary]="modo() === 'todos'"
+            [class.tv-btn-ghost]="modo() !== 'todos'"
+            [attr.aria-pressed]="modo() === 'todos'"
+            (click)="trocarModo('todos')"
+          >
+            <i class="fas fa-grip" aria-hidden="true"></i> Ver tudo
+          </button>
+          <button
+            type="button"
+            class="tv-btn tv-btn-sm"
+            [class.tv-btn-primary]="modo() === 'um'"
+            [class.tv-btn-ghost]="modo() !== 'um'"
+            [attr.aria-pressed]="modo() === 'um'"
+            (click)="trocarModo('um')"
+          >
+            <i class="fas fa-square" aria-hidden="true"></i> Um cartão por vez
+          </button>
+        </div>
+      </div>
+    </header>
+
+    @if (aviso(); as msg) {
+      <div class="tv-alert tv-alert-warning" role="alert">
+        <i class="fas fa-triangle-exclamation mt-[2px]" aria-hidden="true"></i>
+        <span>{{ msg }}</span>
+      </div>
+    }
+
+    @if (ehAconteceu() && g.foco === 'seguranca') {
+      <p class="tv-alert tv-alert-info">
+        <i class="fas fa-phone mt-[2px]" aria-hidden="true"></i>
+        <span
+          >Se alguém se machucou ou corre perigo agora, ligue para o SAMU (192) ou os Bombeiros
+          (193).</span
+        >
+      </p>
+    }
+
+    @if (ehRotina()) {
+      <section class="tv-card p-5 space-y-3" aria-labelledby="titulo-progresso">
+        <div class="flex items-center gap-3 flex-wrap">
+          <h2 id="titulo-progresso" class="text-sm font-semibold">
+            {{ totalFeitos() }} de {{ passos().length }} feitos
+          </h2>
+          @if (temProgresso()) {
+            <button
+              type="button"
+              class="tv-btn tv-btn-primary tv-btn-sm ml-auto"
+              (click)="continuar()"
+            >
+              <i class="fas fa-play" aria-hidden="true"></i> Continuar de onde parei
+            </button>
+            <button type="button" class="tv-btn tv-btn-ghost tv-btn-sm" (click)="recomecar()">
+              <i class="fas fa-rotate-left" aria-hidden="true"></i> Recomeçar
+            </button>
+          }
+        </div>
+        <div
+          class="tv-guia-barra"
+          role="progressbar"
+          aria-labelledby="titulo-progresso"
+          aria-valuemin="0"
+          [attr.aria-valuemax]="passos().length"
+          [attr.aria-valuenow]="totalFeitos()"
+        >
+          <span [style.width.%]="percentual()"></span>
+        </div>
+        @if (!pessoais.logado()) {
+          <p class="text-xs" style="color: var(--color-tv-muted-fg)">
+            O progresso fica salvo neste navegador.
+            <a routerLink="/login" class="underline">Entre na sua conta</a> para levar para outros
+            aparelhos.
+          </p>
+        }
+      </section>
+    }
+
+    <!-- Cartões -->
+    @if (modo() === 'todos') {
+      <ol class="tv-guia-sequencia" aria-label="Cartões do guia">
+        @for (passo of passos(); track passo.id ?? $index; let i = $index) {
+          <li>
+            <app-cartao-guia
+              [passo]="passo"
+              [numero]="i + 1"
+              [total]="passos().length"
+              [destaque]="ehAconteceu() && i === 0"
+              [feito]="ehRotina() && estaFeito(passo.id)"
+            >
+              @if (ehRotina()) {
+                <label class="tv-guia-check">
+                  <input
+                    type="checkbox"
+                    [checked]="estaFeito(passo.id)"
+                    (change)="marcar(passo.id, $any($event.target).checked)"
+                  />
+                  Feito
+                </label>
+              }
+            </app-cartao-guia>
+          </li>
+        }
+      </ol>
+    } @else if (passoAtual(); as passo) {
+      <section class="space-y-4" aria-label="Um cartão por vez">
+        <div
+          class="tv-guia-um"
+          [class.tv-guia-um-animado]="!movimentoReduzido()"
+          aria-live="polite"
+        >
+          @for (p of [passo]; track p.id ?? indice()) {
+            <app-cartao-guia
+              [passo]="p"
+              [numero]="indice() + 1"
+              [total]="passos().length"
+              [destaque]="true"
+              [feito]="ehRotina() && estaFeito(p.id)"
+            >
+              @if (ehRotina()) {
+                <label class="tv-guia-check">
+                  <input
+                    type="checkbox"
+                    [checked]="estaFeito(p.id)"
+                    (change)="marcar(p.id, $any($event.target).checked)"
+                  />
+                  Feito
+                </label>
+              }
+            </app-cartao-guia>
+          }
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            class="tv-btn tv-btn-secondary"
+            (click)="irPara(indice() - 1)"
+            [disabled]="indice() === 0"
+          >
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Anterior
+          </button>
+          <div class="tv-guia-pontos" aria-hidden="true">
+            @for (p of passos(); track p.id ?? $index; let i = $index) {
+              <span
+                [class.tv-guia-ponto-atual]="i === indice()"
+                [class.tv-guia-ponto-feito]="ehRotina() && estaFeito(p.id)"
+              ></span>
+            }
+          </div>
+          @if (ehRotina() && !estaFeito(passo.id)) {
+            <button type="button" class="tv-btn tv-btn-primary ml-auto" (click)="feitoEProximo()">
+              <i class="fas fa-check" aria-hidden="true"></i> Feito{{
+                indice() < passos().length - 1 ? ', próximo' : ''
+              }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="tv-btn tv-btn-primary ml-auto"
+              (click)="irPara(indice() + 1)"
+              [disabled]="indice() >= passos().length - 1"
+            >
+              Próximo <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          }
+        </div>
+        @if (ehRotina() && totalFeitos() === passos().length) {
+          <p class="tv-alert tv-alert-success" role="status">
+            <i class="fas fa-circle-check mt-[2px]" aria-hidden="true"></i>
+            <span>Rotina completa. Muito bem!</span>
+          </p>
+        }
+      </section>
+    }
+
+    <!-- Fontes e revisão -->
+    <section class="tv-card p-6 sm:p-8 space-y-5" aria-labelledby="titulo-fontes">
+      <h2 id="titulo-fontes" class="tv-section-title">
+        <i class="fas fa-book text-base" aria-hidden="true"></i> Fontes e revisão
+      </h2>
+
+      @if (g.para_quem) {
+        <div>
+          <p class="tv-page-eyebrow">A quem se aplica e onde adaptar</p>
+          <p class="text-sm whitespace-pre-line">{{ g.para_quem }}</p>
+        </div>
+      }
+
+      @if (g.fontes.length > 0) {
+        <div>
+          <p class="tv-page-eyebrow">Fontes consultadas</p>
+          <ul class="tv-guia-fontes">
+            @for (fonte of g.fontes; track fonte.id ?? $index) {
+              <li>
+                @if (fonte.url) {
+                  <a
+                    [href]="fonte.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-semibold underline"
+                    >{{ fonte.titulo }}</a
+                  >
+                } @else {
+                  <span class="font-semibold">{{ fonte.titulo }}</span>
+                }
+                @if (fonte.organizacao) {
+                  <span> · {{ fonte.organizacao }}</span>
+                }
+                <span class="tv-badge tv-badge-muted ml-1">{{ fonte.tipo_display }}</span>
+                @if (fonte.o_que_sustenta) {
+                  <p class="text-sm" style="color: var(--color-tv-muted-fg)">
+                    {{ fonte.o_que_sustenta }}
+                  </p>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (g.divergencias) {
+        <div>
+          <p class="tv-page-eyebrow">Quando as fontes discordam</p>
+          <p class="text-sm whitespace-pre-line">{{ g.divergencias }}</p>
+        </div>
+      }
+
+      <div class="grid gap-2 sm:grid-cols-2 text-sm">
+        <p>
+          <i
+            class="fas"
+            [class.fa-circle-check]="g.participacao_autista"
+            [class.fa-circle-minus]="!g.participacao_autista"
+            aria-hidden="true"
+          ></i>
+          {{
+            g.participacao_autista
+              ? 'Revisado com participação de pessoas autistas'
+              : 'Ainda sem revisão de pessoas autistas'
+          }}
+        </p>
+        <p>
+          <i
+            class="fas"
+            [class.fa-circle-check]="g.revisao_profissional"
+            [class.fa-circle-minus]="!g.revisao_profissional"
+            aria-hidden="true"
+          ></i>
+          {{ g.revisao_profissional ? 'Revisado por profissional' : 'Sem revisão profissional' }}
+          @if (g.revisao_profissional_detalhe) {
+            <span>({{ g.revisao_profissional_detalhe }})</span>
+          }
+        </p>
+      </div>
+      @if (g.revisado_por) {
+        <p class="text-sm"><span class="font-semibold">Revisão:</span> {{ g.revisado_por }}</p>
+      }
+      <p class="text-xs" style="color: var(--color-tv-muted-fg)">
+        Publicado por {{ g.curador?.nome ?? 'Curadoria TeVejo' }}
+        @if (g.publicado_em) {
+          em {{ g.publicado_em | date: "dd 'de' MMMM 'de' yyyy" : '' : 'pt-BR' }}
+        }
+        · atualizado em {{ g.atualizado_em | date: 'dd/MM/yyyy' : '' : 'pt-BR' }}. Este guia não
+        substitui a orientação de profissionais que acompanham a pessoa.
+      </p>
+    </section>
+  }
+</div>

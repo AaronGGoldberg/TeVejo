@@ -1,0 +1,38 @@
+{% extends "admin/base_site.html" %}
+{% load painel log %}
+{% block bodyclass %}{{ block.super }} tv-dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+{% areas_admin app_list as areas %}
+<header class="tv-intro">
+  <div class="tv-intro-copy">
+    <h1>{% if app_label %}{{ app_list.0.name }}{% else %}Painel de administração{% endif %}</h1>
+    <label class="tv-search"><span aria-hidden="true">⌕</span><input type="search" id="tv-search" aria-label="Buscar nos módulos" placeholder="Buscar um cadastro ou uma área…"></label>
+  </div>
+  <div class="tv-bloom" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+</header>
+<div class="tv-workspace">
+  <section aria-labelledby="tv-area-title">
+    <h2 id="tv-area-title">Áreas de gestão</h2>
+    <div class="tv-grid">
+    {% for area in areas %}
+      <section class="tv-area {{ area.icone }}" data-area="{{ area.nome }}">
+        <header><span class="tv-symbol" aria-hidden="true">{% if area.icone == "pessoas" %}◉{% elif area.icone == "comunidades" %}✿{% elif area.icone == "conteudos" %}▤{% elif area.icone == "encontros" %}▦{% else %}◇{% endif %}</span><div><h3>{{ area.nome }}</h3>{% if area.descricao %}<small>{{ area.descricao }}</small>{% endif %}</div></header>
+        <ul>{% for model in area.modelos %}
+          <li data-model="{{ model.name }}">{% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}<span>{{ model.name }}</span>{% endif %}
+          {% if model.add_url %}<a class="tv-add" href="{{ model.add_url }}" aria-label="Adicionar registro em {{ model.name }}" title="Adicionar registro">+</a>{% endif %}</li>
+        {% endfor %}</ul>
+      </section>
+    {% empty %}<p>Nenhuma área disponível para esta conta.</p>{% endfor %}
+    </div><p id="tv-no-results" role="status" hidden>Nenhum cadastro encontrado.</p>
+  </section>
+  <aside class="tv-activity"><h2>Minhas ações recentes</h2>
+    {% get_admin_log 8 as historico for_user user %}
+    <ul>{% for item in historico %}
+      <li><small>{{ item.action_time|date:"d/m · H:i" }} · {% if item.is_addition %}Criação{% elif item.is_deletion %}Exclusão{% else %}Alteração{% endif %}</small>
+      {% if item.get_admin_url and not item.is_deletion %}<a href="{{ item.get_admin_url }}">{{ item.object_repr }}</a>{% else %}<strong>{{ item.object_repr }}</strong>{% endif %}</li>
+    {% empty %}<li>Suas próximas alterações aparecerão aqui.</li>{% endfor %}</ul>
+  </aside>
+</div>
+{% endblock %}

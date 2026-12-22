@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Mapa com percurso pontilhado, três salas e um marcador.">
+  <rect width="800" height="600" fill="#EEF7EF"/>
+  <circle cx="102" cy="100" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="698" cy="150" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#CDE8D4"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(344 318) scale(1.65)"><path d="M-110-78L-40-97 32-70 104-86V52L32 70-40 43-110 62Z" fill="#FFFCF7"/><path d="M-40-97V43M32-70V70" fill="none"/><rect x="-92" y="-60" width="31" height="35" rx="4" fill="#9DCFAA"/><rect x="49" y="-57" width="33" height="34" rx="4" fill="#5AA6E1"/><rect x="-15" y="2" width="31" height="30" rx="4" fill="#F2C14E"/><path d="M-84 24Q-48-13-17-35T63-4" fill="none"/></g>
+    <g transform="translate(570 285) scale(0.92)"><path d="M0 54Q-50 0-50-26A50 50 0 0 1 50-26Q50 0 0 54Z" fill="#E57373"/><circle cx="0" cy="-25" r="15" fill="#FFFCF7"/></g>
+  </g>
+</svg>

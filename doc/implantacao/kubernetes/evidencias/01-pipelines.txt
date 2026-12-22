@@ -1,0 +1,17 @@
+$ gh run list  (pipelines do CI/CD, backend e frontend)
+CI/CD Frontend - Docker Hub  push               main                      success
+CI/CD Backend - Docker Hub   push               main                      success
+CI/CD Frontend - Docker Hub  workflow_dispatch  feat/kubernetes-tarefa-5  success
+CI/CD Backend - Docker Hub   workflow_dispatch  feat/kubernetes-tarefa-5  success
+CI/CD Backend - Docker Hub   workflow_dispatch  feat/kubernetes-tarefa-5  failure
+CI/CD Backend - Docker Hub   workflow_dispatch  feat/kubernetes-tarefa-5  failure
+
+$ gh run view 49696734420   (CI/CD Backend - Docker Hub)
+  SUCCESS  Build e Testes do Backend (Software)
+  SUCCESS  Build e Push da Imagem Docker (Ambiente)
+  SUCCESS  Deploy no Kubernetes (CD)
+
+$ gh run view 49696734448   (CI/CD Frontend - Docker Hub)
+  SUCCESS  Build, Test e Push no Docker Hub
+  SUCCESS  Deploy no Kubernetes (CD)
+

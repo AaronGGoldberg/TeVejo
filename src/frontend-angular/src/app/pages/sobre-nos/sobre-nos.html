@@ -1,0 +1,294 @@
+<div class="sobre">
+  <header class="abertura">
+    <figure class="foto-equipe">
+      <button
+        type="button"
+        class="foto-gatilho"
+        #fotoEquipe
+        [disabled]="!auth.isLoggedIn()"
+        (click)="descobrirBastidores(fotoEquipe, guiVoando)"
+        aria-label="Interagir com a foto da equipe"
+      >
+        <img
+          src="/assets/sobre-nos/equipe.webp"
+          width="1541"
+          height="1021"
+          alt="Os seis integrantes da equipe do TeVejo diante do telão do projeto"
+        />
+      </button>
+      <figcaption>Equipe do TeVejo</figcaption>
+    </figure>
+    <div class="abertura-texto">
+      <span class="rotulo">Sobre nós</span>
+      <h1 data-guia="sobre-nos-titulo">O apoio que a gente sentiu falta</h1>
+      <p>
+        O TeVejo nasceu dentro de uma família e cresceu com a vontade de tornar mais fácil encontrar
+        informação e apoio sobre o autismo.
+      </p>
+    </div>
+  </header>
+  <button
+    type="button"
+    class="gui-voando"
+    #guiVoando
+    (click)="abrirBastidores(guiVoando, bastidores)"
+    hidden
+    aria-label="Gui, abrir bastidores do TeVejo"
+  >
+    <img src="/assets/personagens/gui.svg" alt="" width="96" height="96" />
+  </button>
+
+  <section class="historia" aria-labelledby="historia">
+    <h2 id="historia">Começou dentro de casa</h2>
+    <div>
+      <p>
+        Quando um familiar nosso com transtorno do espectro autista (TEA) precisava de apoio, a
+        gente também tinha dúvidas sobre como ajudar. As informações estavam espalhadas. Encontrar
+        uma orientação que fizesse sentido para o nosso dia a dia exigia tempo, justamente nos
+        momentos em que mais precisávamos dela.
+      </p>
+      <p>
+        Levamos essa experiência para o IFRN e começamos a construir o TeVejo. A pergunta que nos
+        trouxe até aqui ainda nos acompanha: o que teria feito diferença para a nossa família
+        naquele momento? Ela nos lembra de pensar também em quem chega hoje com uma dúvida difícil
+        de colocar em palavras.
+      </p>
+    </div>
+  </section>
+
+  <section class="principios" aria-label="Missão, visão e valores">
+    <article>
+      <h2>Missão</h2>
+      <div>
+        <p>
+          Nossa missão é transformar informação sobre autismo em apoio que pode ser usado no dia a
+          dia. Uma rotina visual pode ajudar a antecipar o que vem depois. Um conteúdo educativo
+          pode dar nome a uma dificuldade. Uma conversa pode trazer outra maneira de lidar com a
+          mesma situação.
+        </p>
+        <p>
+          O TeVejo reúne esses recursos para que pessoas autistas e suas redes de apoio possam
+          explorar possibilidades e escolher o que funciona em sua realidade. Queremos que cada
+          visita ajude a responder uma pergunta concreta ou a decidir qual passo dar a seguir.
+        </p>
+      </div>
+    </article>
+    <article>
+      <h2>Visão</h2>
+      <div>
+        <p>
+          Queremos que encontrar apoio sobre autismo seja mais fácil desde a primeira dúvida.
+          Imaginamos um TeVejo em que uma pessoa autista possa compartilhar o que funciona para ela,
+          uma família possa encontrar ideias para uma situação nova e um educador possa sair de uma
+          conversa com algo concreto para experimentar em sala.
+        </p>
+        <p>
+          À medida que a comunidade cresce, queremos ampliar os conteúdos e as formas de participar,
+          com recursos que façam sentido para diferentes idades, contextos e maneiras de se
+          comunicar. O avanço que buscamos aparece nas pequenas mudanças do cotidiano: alguém
+          consegue antecipar uma transição, dizer de que apoio precisa ou encontrar com quem
+          conversar depois de um dia difícil.
+        </p>
+      </div>
+    </article>
+    <article>
+      <h2>Valores</h2>
+      <div>
+        <p>
+          <strong>Autonomia e escuta.</strong> O que a própria pessoa autista diz sobre suas
+          necessidades orienta o apoio. Respeitamos tanto quem quer compartilhar sua experiência
+          quanto quem prefere observar, participar aos poucos ou guardar uma parte da sua história
+          para si.
+        </p>
+        <p>
+          <strong>Acessibilidade no cotidiano.</strong> Procuramos escrever com clareza, oferecer
+          apoio visual quando ele ajuda e criar formas de participar que respeitem diferentes ritmos
+          e maneiras de se comunicar.
+        </p>
+        <p>
+          <strong>Responsabilidade com a informação.</strong> Uma experiência pessoal pode abrir uma
+          conversa. Uma orientação mais ampla pede fontes e contexto. Em ambos os casos, tratamos
+          com cuidado as histórias e os dados que as pessoas compartilham com a comunidade.
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <section class="equipe" aria-labelledby="equipe">
+    <p class="rotulo">IFRN · Campus Natal-Central</p>
+    <h2 id="equipe">Conheça a equipe</h2>
+    <div class="integrantes">
+      @for (pessoa of equipe; track pessoa.nome) {
+        <details>
+          <summary>{{ pessoa.nome }}</summary>
+          <div class="perfil">
+            <img
+              [src]="'/assets/sobre-nos/' + pessoa.foto + '.webp'"
+              [alt]="'Retrato de ' + pessoa.nome"
+              loading="lazy"
+            />
+            <p>{{ curso }}</p>
+          </div>
+        </details>
+      }
+    </div>
+  </section>
+
+  <section class="contato" aria-labelledby="contato">
+    <div>
+      <span class="rotulo">Contato</span>
+      <h2 id="contato">Escreva para o TeVejo</h2>
+      <p>
+        Encontrou uma dificuldade usando o site, tem uma sugestão para a equipe ou quer conversar
+        sobre uma parceria? Diga o que aconteceu ou conte sua ideia neste formulário.
+      </p>
+      <p>
+        A mensagem será encaminhada à caixa de entrada dos administradores do TeVejo. Informe um
+        e-mail seu para que a equipe possa responder. Evite incluir dados de saúde ou de terceiros.
+      </p>
+    </div>
+    <form data-guia="sobre-contato" [formGroup]="contato" (ngSubmit)="enviar()">
+      <div class="dados-contato">
+        <label
+          >Seu nome
+          <input
+            class="tv-input"
+            formControlName="nome"
+            autocomplete="name"
+            required
+            maxlength="100"
+        /></label>
+        <label
+          >Seu e-mail
+          <input
+            class="tv-input"
+            formControlName="email"
+            type="email"
+            autocomplete="email"
+            required
+            maxlength="254"
+        /></label>
+      </div>
+      <label
+        >Assunto <input class="tv-input" formControlName="assunto" required maxlength="120"
+      /></label>
+      <label
+        >Sua mensagem
+        <textarea
+          class="tv-input"
+          formControlName="mensagem"
+          rows="5"
+          required
+          maxlength="3000"
+        ></textarea>
+      </label>
+      <button class="tv-btn tv-btn-primary" type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Enviando…' : 'Enviar mensagem' }}
+      </button>
+      @if (erro()) {
+        <p role="alert">{{ erro() }}</p>
+      }
+      @if (sucesso()) {
+        <p role="status">Mensagem enviada. Obrigado por escrever para a equipe.</p>
+      }
+    </form>
+  </section>
+  <dialog
+    #bastidores
+    (close)="fotoEquipe.focus()"
+    class="tv-card bastidores"
+    aria-labelledby="gui-premio-titulo"
+    data-etapa="premio"
+  >
+    <section class="gui-premio">
+      <img src="/assets/personagens/gui.svg" alt="" width="88" height="88" />
+      <h2 id="gui-premio-titulo">HA HA HA, Você me pegou, então te darei uma recompensa...</h2>
+      <button
+        type="button"
+        class="tv-btn tv-btn-primary"
+        (click)="prosseguirBastidores(bastidores, tituloBastidores)"
+        [disabled]="carregandoBastidores()"
+        autofocus
+      >
+        {{ carregandoBastidores() ? 'Carregando…' : 'Prosseguir' }}
+      </button>
+      @if (erroBastidores()) {
+        <p role="alert">{{ erroBastidores() }}</p>
+      }
+    </section>
+    <header class="bastidores-cabecalho">
+      <img src="/assets/personagens/gui.svg" alt="" width="88" height="88" />
+      <div>
+        <p class="rotulo">Você encontrou o Gui</p>
+        <h2 id="bastidores-titulo" tabindex="-1" #tituloBastidores>Como o TeVejo foi feito</h2>
+        <p>Um ano e meio de projeto, do primeiro esboço à versão em produção.</p>
+      </div>
+    </header>
+    <div class="bastidores-conteudo">
+      @if (historia(); as roteiro) {
+        <ol class="bastidores-etapas">
+          @for (capitulo of roteiro.capitulos; track capitulo.titulo) {
+            <li>
+              <p class="bastidores-disciplina">{{ capitulo.disciplina }}</p>
+              <p class="bastidores-periodo">{{ capitulo.periodo }}</p>
+              <h3>{{ capitulo.titulo }}</h3>
+              @for (paragrafo of capitulo.paragrafos; track $index) {
+                <p>{{ paragrafo }}</p>
+              }
+            </li>
+          }
+        </ol>
+        <section class="bastidores-conclusao" aria-labelledby="conclusao-titulo">
+          <h3 id="conclusao-titulo">Tudo volta à primeira pergunta</h3>
+          @for (paragrafo of roteiro.conclusao; track $index) {
+            <p>{{ paragrafo }}</p>
+          }
+          <p class="bastidores-pergunta">
+            <strong>{{ roteiro.pergunta_final }}</strong>
+          </p>
+        </section>
+        <section class="bastidores-stack" aria-labelledby="stack-titulo">
+          <header class="bastidores-stack-intro">
+            <h3 id="stack-titulo">Ferramentas e tecnologias</h3>
+            <p>
+              Agora que você conhece a trajetória, veja as ferramentas que ajudaram a tirar cada
+              etapa do papel. O catálogo vai dos primeiros rascunhos do PDS Web à implantação do PDS
+              Corporativo e indica, em poucas palavras, onde cada tecnologia entrou.
+            </p>
+          </header>
+          @for (grupo of roteiro.grupos; track grupo.nome) {
+            <section class="bastidores-categoria" [attr.data-cor]="grupo.cor">
+              <h4>{{ grupo.nome }}</h4>
+              <div class="bastidores-stack-grade">
+                @for (item of grupo.itens; track item.nome) {
+                  <article class="bastidores-ferramenta">
+                    <span class="bastidores-icone" aria-hidden="true">
+                      @if (item.icone) {
+                        <img
+                          [src]="'/assets/sobre-nos/tecnologias/' + item.icone + '.svg'"
+                          alt=""
+                          width="24"
+                          height="24"
+                          loading="lazy"
+                        />
+                      } @else {
+                        {{ item.sigla }}
+                      }
+                    </span>
+                    <div>
+                      <h5>{{ item.nome }}</h5>
+                      <p>{{ item.descricao }}</p>
+                    </div>
+                  </article>
+                }
+              </div>
+            </section>
+          }
+        </section>
+      }
+    </div>
+    <form method="dialog" class="bastidores-rodape">
+      <button type="submit" class="tv-btn tv-btn-primary">Voltar para Sobre Nós</button>
+    </form>
+  </dialog>
+</div>

@@ -1,0 +1,289 @@
+
+name: CD - Azure Container Apps
+
+# Pipeline de entrega (Tarefa 5).
+#
+# Disparo automático: envio de uma tag semântica.
+#
+#   git tag v1.1.0
+#   git push origin v1.1.0
+#
+# Estágio 1:
+#   Build das imagens Docker.
+#   Inicialização da stack local no runner.
+#   Testes ponta a ponta com Playwright.
+#   Publicação das imagens no Docker Hub com tag semântica.
+#
+# Estágio 2:
+#   Autenticação na Azure via OIDC.
+#   Atualização do backend e frontend no Azure Container Apps.
+#   Verificação das revisões e da saúde da aplicação.
+#
+# Reimplantação de uma versão já publicada:
+#   Actions > CD - Azure Container Apps > Run workflow.
+#   Informar uma tag existente no Docker Hub.
+#
+# GitHub > Settings > Secrets and variables > Actions
+#
+# Secrets necessários:
+#   DOCKERHUB_USERNAME
+#   DOCKERHUB_TOKEN
+#
+# Autenticação Azure:
+#   Identidade gerenciada id-gh-tevejo.
+#   Credencial federada github-tevejo-producao.
+#   GitHub Actions utiliza OIDC, sem senha Azure.
+#
+# A configuração existente dos Container Apps é preservada.
+# Não recriamos PostgreSQL, volumes ou segredos da aplicação.
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag publicada no Docker Hub (ex.: v1.0.0)'
+        required: true
+
+concurrency:
+  group: cd-producao
+  cancel-in-progress: false
+
+env:
+  DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+  TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+jobs:
+
+  # ---------------------------------------------------------------------------
+  # ESTÁGIO 1: BUILD, TESTES E PUBLICAÇÃO NO DOCKER HUB
+  # ---------------------------------------------------------------------------
+
+  build-teste-publicacao:
+    name: Build, E2E e push
+    if: github.event_name == 'push'
+    # Versão fixa: o "ubuntu-latest" passou para o 26.04, que o Playwright 1.56 ainda não
+    # suporta (falha ao instalar o Chromium). Ao atualizar o Playwright, pode voltar.
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validar tag semântica
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "Tag inválida: $TAG (use vX.Y.Z)"
+            exit 1
+          }
+
+      - name: Segredos descartáveis do teste local
+        # O compose exige chave e senha fortes. Aqui são geradas na hora, valem só
+        # para este teste e somem com o runner. Os limites de login são soltos porque
+        # o teste ponta a ponta entra várias vezes seguidas do mesmo IP.
+        run: |
+          {
+            echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "LOGIN_RATE=6000"
+            echo "DJANGO_THROTTLE_LOGIN=6000/min"
+            echo "DJANGO_THROTTLE_CADASTRO=6000/hour"
+            echo "DJANGO_THROTTLE_REFRESH=6000/min"
+            echo "DJANGO_LOGIN_MAX_FALHAS=100000"
+          } >> "$GITHUB_ENV"
+
+      - name: Build das imagens (backend e frontend)
+        run: docker compose build
+
+      - name: Subir a stack (db + backend + frontend) e aguardar healthchecks
+        run: docker compose up -d --wait --wait-timeout 180
+
+      - name: Validar NGINX e o certificado local sem desativar a verificação TLS
+        run: |
+          docker compose exec -T frontend nginx -t
+          cert=src/frontend-angular/certs/server.crt
+          openssl x509 -in "$cert" -noout -dates -ext subjectAltName
+          curl --fail --show-error --cacert "$cert" https://localhost/api/health/
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: testes/e2e/package-lock.json
+
+      - name: Instalar Playwright
+        working-directory: testes/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Teste ponta a ponta (containers no runner)
+        working-directory: testes/e2e
+        env:
+          BASE_URL: https://localhost
+          CI: 'true'
+        run: npm test
+
+      - name: Logs dos containers (em caso de falha)
+        if: failure()
+        run: docker compose ps -a && docker compose logs --no-color
+
+      - name: Relatório do Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-local-${{ env.TAG }}
+          path: testes/e2e/playwright-report
+          retention-days: 14
+
+      - name: Login no Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push das imagens com tag semântica
+        run: |
+          docker compose push backend frontend
+
+          echo "Publicado: \`$DOCKERHUB_USERNAME/tevejo-backend:$TAG\` e \`$DOCKERHUB_USERNAME/tevejo-frontend:$TAG\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Derrubar a stack
+        if: always()
+        run: docker compose down -v
+
+  # ---------------------------------------------------------------------------
+  # ESTÁGIO 2: IMPLANTAÇÃO NO AZURE CONTAINER APPS
+  # ---------------------------------------------------------------------------
+
+  deploy-azure:
+    name: Deploy no Azure Container Apps
+    needs: build-teste-publicacao
+
+    if: >-
+      always() &&
+      (needs.build-teste-publicacao.result == 'success' ||
+       needs.build-teste-publicacao.result == 'skipped')
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    environment:
+      name: producao
+      url: https://tevejo-frontend.kindstone-a54c75e1.northcentralus.azurecontainerapps.io
+
+    env:
+      RG: rg-tevejo
+      BACKEND: tevejo-backend
+      FRONTEND: tevejo-frontend
+      URL: https://tevejo-frontend.kindstone-a54c75e1.northcentralus.azurecontainerapps.io
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validar tag semântica
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "Tag inválida: $TAG (use vX.Y.Z)"
+            exit 1
+          }
+
+      - name: Login no Azure (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: 524146aa-9f6b-49e3-a945-0bbacd9cc167
+          tenant-id: 97f07bb7-ccec-4d0b-9102-1e7261f376a9
+          subscription-id: 4ac95f53-925f-4c88-9a7d-11100050817e
+
+      - name: Atualizar imagem do Backend
+        run: |
+          echo "Atualizando backend para $TAG"
+
+          az containerapp update \
+            --name "$BACKEND" \
+            --resource-group "$RG" \
+            --image "$DOCKERHUB_USERNAME/tevejo-backend:$TAG" \
+            --output none
+
+      - name: Atualizar imagem do Frontend
+        run: |
+          echo "Atualizando frontend para $TAG"
+
+          az containerapp update \
+            --name "$FRONTEND" \
+            --resource-group "$RG" \
+            --image "$DOCKERHUB_USERNAME/tevejo-frontend:$TAG" \
+            --output none
+
+      - name: Aguardar a saúde da aplicação
+        run: |
+          echo "Aguardando a aplicação responder..."
+
+          for i in $(seq 1 40); do
+
+            resp=$(curl -fsS --max-time 20 "$URL/api/health/" || true)
+
+            versao=$(echo "$resp" | jq -r '.versao // empty' 2>/dev/null || true)
+            banco=$(echo "$resp" | jq -r '.banco // empty' 2>/dev/null || true)
+
+            echo "Tentativa $i: versao=${versao:-?} banco=${banco:-?}"
+
+            if [ "$versao" = "$TAG" ] && [ "$banco" = "ok" ]; then
+              echo "Aplicação implantada com sucesso!"
+              exit 0
+            fi
+
+            sleep 15
+          done
+
+          echo "Falha ao confirmar a versão e a saúde da aplicação."
+          exit 1
+
+      - name: Verificar revisões do Backend
+        if: always()
+        run: |
+          az containerapp revision list \
+            --name "$BACKEND" \
+            --resource-group "$RG" \
+            --output table
+
+      - name: Verificar revisões do Frontend
+        if: always()
+        run: |
+          az containerapp revision list \
+            --name "$FRONTEND" \
+            --resource-group "$RG" \
+            --output table
+
+      - name: Logs do Backend em caso de falha
+        if: failure()
+        run: |
+          az containerapp logs show \
+            --name "$BACKEND" \
+            --resource-group "$RG" \
+            --tail 50 || true
+
+      - name: Logs do Frontend em caso de falha
+        if: failure()
+        run: |
+          az containerapp logs show \
+            --name "$FRONTEND" \
+            --resource-group "$RG" \
+            --tail 50 || true
+
+      - name: Resumo da implantação
+        if: success()
+        run: |
+          echo "### TeVejo implantado no Azure Container Apps" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Versão: $TAG" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Backend: $DOCKERHUB_USERNAME/tevejo-backend:$TAG" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Frontend: $DOCKERHUB_USERNAME/tevejo-frontend:$TAG" >> "$GITHUB_STEP_SUMMARY"
+          echo "- URL: $URL" >> "$GITHUB_STEP_SUMMARY"

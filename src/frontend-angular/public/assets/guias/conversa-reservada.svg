@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Duas pessoas lado a lado com um pequeno balão de conversa.">
+  <rect width="800" height="600" fill="#FFF6E6"/>
+  <circle cx="102" cy="100" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="698" cy="150" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#F5E0B4"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(259 382) scale(1.45)"><path d="M-54 73V11Q-54-22-30-22H30Q54-22 54 11V73Z" fill="#5AA6E1"/><rect x="-12" y="-49" width="24" height="33" rx="9" fill="#E8B996"/><circle cx="0" cy="-70" r="36" fill="#E8B996"/><path d="M-36-70Q-43-111-4-112Q34-114 36-72Q16-74 5-93Q-6-76-36-70Z" fill="#714726"/><circle cx="-12" cy="-68" r="2.5" fill="#1D1A3A"/><circle cx="12" cy="-68" r="2.5" fill="#1D1A3A"/><path d="M-7-54Q0-48 7-54" fill="none"/></g>
+    <g transform="translate(533 382) scale(1.38)"><path d="M-54 73V11Q-54-22-30-22H30Q54-22 54 11V73Z" fill="#9DCFAA"/><rect x="-12" y="-49" width="24" height="33" rx="9" fill="#8D5A3B"/><circle cx="0" cy="-70" r="36" fill="#8D5A3B"/><path d="M-36-70Q-43-111-4-112Q34-114 36-72Q16-74 5-93Q-6-76-36-70Z" fill="#1D1A3A"/><circle cx="-12" cy="-68" r="2.5" fill="#1D1A3A"/><circle cx="12" cy="-68" r="2.5" fill="#1D1A3A"/><path d="M-7-54Q0-48 7-54" fill="none"/></g>
+    <g transform="translate(388 220) scale(1.02)"><path d="M-87-61Q-87-93-55-93H55Q87-93 87-61V-25Q87 4 58 4H15L-21 32V4H-55Q-87 4-87-25Z" fill="#FFFCF7"/><path d="M-46 -57h92" fill="none"/><path d="M-32 -33h64" fill="none"/></g>
+  </g>
+</svg>

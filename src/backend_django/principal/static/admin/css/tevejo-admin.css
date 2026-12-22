@@ -1,0 +1,170 @@
+/* Painel de administração do TeVejo: paleta, fontes e formas do site.
+   Só troca as variáveis e alguns detalhes do Django Admin. */
+
+html[data-theme="light"],
+:root {
+    --primary: #635AE0;
+    --secondary: #4A42C4;
+    --accent: #F2C14E;
+    --primary-fg: #FFFFFF;
+
+    --body-fg: #121214;
+    --body-bg: #FFFCF7;
+    --body-quiet-color: #5B5A6B;
+    --body-medium-color: #3C3B49;
+    --body-loud-color: #121214;
+
+    --header-color: #5B5A6B;
+    --header-branding-color: #4A42C4;
+    --header-bg: #FFFFFF;
+    --header-link-color: #4A42C4;
+
+    --breadcrumbs-fg: #D9D6FA;
+    --breadcrumbs-link-fg: #FFFFFF;
+    --breadcrumbs-bg: #635AE0;
+
+    --link-fg: #4A42C4;
+    --link-hover-color: #5979E1;
+    --link-selected-fg: #4A42C4;
+
+    --hairline-color: #ECE6F7;
+    --border-color: #D9D3EC;
+
+    --error-fg: #C2413A;
+
+    --message-success-bg: #DDF3EC;
+    --message-info-bg: #ECEBFC;
+    --message-warning-bg: #FBF1D9;
+    --message-error-bg: #FBE6E4;
+
+    --darkened-bg: #F5F1EA;
+    --selected-bg: #ECEBFC;
+    --selected-row: #FBF1D9;
+
+    --button-fg: #FFFFFF;
+    --button-bg: #635AE0;
+    --button-hover-bg: #5047C8;
+    --default-button-bg: #4A42C4;
+    --default-button-hover-bg: #635AE0;
+    --close-button-bg: #5B5A6B;
+    --close-button-hover-bg: #3C3B49;
+    --delete-button-bg: #C2413A;
+    --delete-button-hover-bg: #A8332D;
+
+    --object-tools-fg: #FFFFFF;
+    --object-tools-bg: #635AE0;
+    --object-tools-hover-bg: #5047C8;
+
+    --font-family-primary: "Radio Canada", "Segoe UI", system-ui, sans-serif;
+}
+
+/* Modo escuro automático do navegador: mesmo roxo, fundo noturno. */
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) {
+        --primary: #8A83F0;
+        --secondary: #4A42C4;
+        --body-fg: #F1EEFB;
+        --body-bg: #17162B;
+        --body-quiet-color: #B7B3D6;
+        --body-medium-color: #D4D0EE;
+        --body-loud-color: #FFFFFF;
+        --header-bg: #1D1A3A;
+        --header-color: #C9C5E6;
+        --header-branding-color: #FFFFFF;
+        --header-link-color: #D9D6FA;
+        --breadcrumbs-bg: #2C2A55;
+        --link-fg: #B3AEF7;
+        --link-hover-color: #FFFFFF;
+        --hairline-color: #2C2A55;
+        --border-color: #3A376B;
+        --darkened-bg: #1E1C38;
+        --selected-bg: #2C2A55;
+        --selected-row: #3A3320;
+    }
+}
+
+body { font-family: var(--font-family-primary); }
+
+/* Cabeçalho claro, como o do site, com a faixa de cores do TeVejo embaixo */
+#header {
+    box-shadow: 0 10px 30px -18px rgba(74, 66, 196, 0.45);
+    border-bottom: 4px solid transparent;
+    border-image: linear-gradient(90deg, #5EE0CD, #59A1E0, #5979E1, #635AE0) 1;
+}
+#user-tools, #user-tools a { color: var(--header-link-color); }
+
+/* Marca: girassol + nome, na fonte do site */
+.tv-marca {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.tv-logo-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+.tv-logo-link img { height: 38px; width: auto; }
+.tv-logo-link span {
+    font-family: "Fredoka", var(--font-family-primary);
+    font-weight: 500;
+    font-size: 1rem;
+    color: var(--body-quiet-color);
+    border-left: 2px solid var(--hairline-color);
+    padding-left: 0.75rem;
+}
+
+h1, h2, #content h1 {
+    font-family: "Fredoka", var(--font-family-primary);
+    font-weight: 600;
+    color: var(--body-loud-color);
+}
+
+/* Módulos e botões arredondados, como no site */
+.module,
+#changelist .paginator,
+.login #content-main {
+    border-radius: 14px;
+}
+.module caption, .module h2, .module th {
+    background: var(--primary);
+    color: var(--primary-fg);
+    font-family: "Fredoka", var(--font-family-primary);
+    font-weight: 500;
+}
+.module h2, .module caption { border-radius: 14px 14px 0 0; }
+.button, input[type=submit], input[type=button], .submit-row input, a.button,
+.object-tools a:link, .object-tools a:visited {
+    border-radius: 999px;
+    font-family: var(--font-family-primary);
+    font-weight: 600;
+}
+input[type=text], input[type=password], input[type=email], input[type=url],
+input[type=number], input[type=tel], textarea, select {
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: #F7F3EC;
+    color: #121214;
+}
+input:focus, textarea:focus, select:focus {
+    outline: 2px solid rgba(99, 90, 224, 0.45);
+    outline-offset: 1px;
+    border-color: var(--primary);
+}
+
+/* Tela de entrada */
+.login {
+    background:
+        radial-gradient(1000px 500px at 10% -10%, rgba(94, 224, 205, 0.18), transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, rgba(99, 90, 224, 0.16), transparent 60%),
+        var(--body-bg);
+}
+.login #header { background: transparent; box-shadow: none; border: 0; padding-top: 2.5rem; justify-content: center; }
+.login .tv-logo-link img { height: 52px; }
+.login #container {
+    border: 1px solid var(--hairline-color);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px -24px rgba(74, 66, 196, 0.4);
+    background: var(--body-bg);
+}
+.login .submit-row input { width: 100%; padding: 0.7rem 1rem; }

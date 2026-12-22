@@ -1,0 +1,10 @@
+$ curl http://127.0.0.1:30080/api/health/   (nginx -> Service backend -> Gunicorn -> Postgres)
+{"status":"ok","banco":"ok","engine":"postgresql","versao":"dc39c65cc0d25e6a1d0ebb8e39ceaa6d07a512e3"}
+
+$ kubectl exec deploy/frontend -- wget -qO- http://backend.tevejo.svc.cluster.local:8000/api/health/   (DNS interno)
+{"status":"ok","banco":"ok","engine":"postgresql","versao":"dc39c65cc0d25e6a1d0ebb8e39ceaa6d07a512e3"}
+
+$ kubectl logs deploy/backend --tail=3   (Gunicorn)
+- "GET /api/health/ HTTP/1.1" 200 102 proto=- tempo=0.018257s "kube-probe/1.35"
+- "GET /api/health/ HTTP/1.1" 200 102 proto=- tempo=0.024083s "kube-probe/1.35"
+10.42.2.0 "GET /api/health/ HTTP/1.1" 200 102 proto=http tempo=0.015528s "curl/8.18.0"

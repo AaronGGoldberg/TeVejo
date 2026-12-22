@@ -1,0 +1,660 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nova home TeVejo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..800,0..100;1,9..144,300..800,0..100&family=Radio+Canada:wght@400;500;600;700&family=Fredoka:wght@600&display=swap">
+<style>
+/* Layout: oficina de gravura. Cada capítulo é uma "prova" impressa; a cor da tinta muda com a cena. */
+:root {
+  --papel: #FFFCF7;
+  --papel-2: #F6F1E7;
+  --tinta: #1D1A3A;
+  --tinta-suave: #5B5A6B;
+  --linha: rgba(29, 26, 58, 0.12);
+  --indigo: #4A42C4;
+  --indigo-forte: #635AE0;
+  --girassol: #F2C14E;
+  --folha: #2F8F5B;
+  --ceu: #3E7CC0;
+  --ambar: #B7791F;
+  --sobre-escuro: #FFFCF7;
+  --faixa-escura: #1D1A3A;
+  --cena: var(--indigo);
+  --cena-fundo: var(--papel);
+
+  --f-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --f-texto: 'Radio Canada', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-marca: 'Fredoka', 'Radio Canada', system-ui, sans-serif;
+
+  --raio: 18px;
+  --sombra: 0 24px 60px -30px rgba(29, 26, 58, 0.35);
+  --t-lenta: 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Tema escuro: fica para uma próxima etapa. Por enquanto, só o tema padrão do TeVejo. */
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--f-texto);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 60; background: var(--papel);
+}
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 3px solid var(--indigo-forte); outline-offset: 3px; border-radius: 6px; }
+.gutter {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.largura { max-width: 1160px; margin-inline: auto; width: 100%; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Tipografia ---------- */
+.rotulo {
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cena);
+  transition: color var(--t-lenta);
+}
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; line-height: 1.04; text-wrap: balance; margin: 0; letter-spacing: -0.015em; }
+h1 { font-size: clamp(2.6rem, 7vw, 5.6rem); font-variation-settings: 'SOFT' 60, 'opsz' 144; }
+h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); font-variation-settings: 'SOFT' 50, 'opsz' 120; }
+h3 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-variation-settings: 'SOFT' 40, 'opsz' 96; }
+.italico { font-style: italic; font-variation-settings: 'SOFT' 100, 'opsz' 144; color: var(--indigo); }
+p { margin: 0; }
+.lead { font-size: clamp(1.05rem, 1.6vw, 1.2rem); color: var(--tinta-suave); max-width: 34em; }
+
+/* ---------- Botões ---------- */
+.botao {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  font: 600 0.98rem/1 var(--f-texto);
+  padding: 0.95em 1.4em; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none;
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.botao:active { transform: scale(0.97); }
+.botao-primario { background: var(--indigo-forte); color: #FFFFFF; box-shadow: 0 6px 16px -8px rgba(99, 90, 224, 0.7); }
+.botao-primario:hover { background: #5047C8; }
+.botao-secundario { background: #FFFFFF; color: var(--indigo); box-shadow: inset 0 0 0 1.5px rgba(99, 90, 224, 0.22); }
+.botao-secundario:hover { box-shadow: inset 0 0 0 1.5px var(--indigo-forte); }
+.botao svg { width: 1em; height: 1em; }
+
+/* ---------- Cabeçalho ---------- */
+.topo {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
+  background: color-mix(in srgb, var(--papel) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.topo-linha { display: flex; align-items: center; gap: 20px; height: 68px; }
+.marca { display: inline-flex; align-items: center; }
+.marca img { height: 44px; width: auto; }
+.nav { display: flex; gap: 4px; margin-left: 12px; }
+.nav a { text-decoration: none; font-weight: 500; font-size: 0.95rem; padding: 8px 12px; border-radius: 999px; color: var(--tinta-suave); }
+.nav a:hover { color: var(--tinta); background: var(--papel-2); }
+.topo-acoes { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.pausa {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 10px;
+  border-radius: 999px; border: 1px solid var(--linha); background: var(--papel); color: var(--tinta);
+  font: 500 0.85rem/1 var(--f-texto); cursor: pointer;
+}
+.pausa:hover { border-color: var(--tinta-suave); }
+.pausa svg { width: 18px; height: 18px; }
+.pausa .ico-play { display: none; }
+.pausado .pausa .ico-play { display: block; }
+.pausado .pausa .ico-pause { display: none; }
+.topo .botao { padding: 0.75em 1.15em; font-size: 0.9rem; }
+.menu-botao { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--linha); background: var(--papel); color: var(--tinta); cursor: pointer; align-items: center; justify-content: center; }
+.menu-botao svg { width: 22px; height: 22px; }
+.menu-movel {
+  border-top: 1px solid var(--linha); padding-block: 12px 18px;
+  display: grid; gap: 4px;
+}
+.menu-movel[hidden] { display: none; }
+@media (min-width: 901px) { .menu-movel { display: none; } }
+.menu-movel a { text-decoration: none; padding: 12px 8px; border-radius: 10px; font-weight: 500; }
+.menu-movel a:hover { background: var(--papel-2); }
+.menu-movel .botoes { display: flex; gap: 8px; padding-top: 8px; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .nav, .topo-acoes .so-desktop { display: none; }
+  .menu-botao { display: inline-flex; }
+  .pausa .pausa-texto { display: none; }
+  .pausa { padding: 0; width: 44px; height: 44px; justify-content: center; }
+}
+
+/* ---------- Hero ---------- */
+.hero { padding-block: clamp(40px, 8vw, 96px) clamp(48px, 7vw, 88px); }
+.hero-grade { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
+.hero-texto { display: grid; gap: 22px; min-width: 0; }
+.hero-acoes { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
+.para-quem { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-top: 10px; color: var(--tinta-suave); font-size: 0.92rem; }
+.para-quem li { display: inline-flex; align-items: center; gap: 8px; }
+.para-quem li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--girassol); }
+.para-quem { list-style: none; margin: 0; padding-left: 0; }
+
+.matriz { position: relative; max-width: 460px; width: 100%; justify-self: center; }
+.matriz-papel {
+  background: #FFFDF7; border-radius: 6px; box-shadow: var(--sombra);
+  aspect-ratio: 4 / 5; position: relative; overflow: hidden;
+  outline: 1px solid rgba(29, 26, 58, 0.08);
+}
+.matriz-papel svg { width: 100%; height: 100%; display: block; }
+.matriz-legenda {
+  display: flex; justify-content: space-between; gap: 12px; padding-top: 12px;
+  font: italic 400 0.9rem/1.3 var(--f-display); color: var(--tinta-suave);
+}
+.revela { transform-box: fill-box; transform-origin: left center; animation: revela 7s cubic-bezier(.6,.05,.3,1) infinite alternate; }
+.rolo { animation: rolo 7s cubic-bezier(.6,.05,.3,1) infinite alternate; }
+@keyframes revela { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes rolo { from { transform: translateX(-70px); } to { transform: translateX(340px); } }
+.gui-hero {
+  position: absolute; left: -38px; bottom: 28px; width: 92px;
+  transform-origin: 50% 100%; animation: aceno 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 12px 14px rgba(29, 26, 58, 0.25));
+}
+@keyframes aceno { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-7deg) translateY(-3px); } 60% { transform: rotate(5deg) translateY(-2px); } }
+@media (max-width: 860px) {
+  .hero-grade { grid-template-columns: 1fr; }
+  .matriz { max-width: 360px; }
+  .gui-hero { left: -10px; width: 74px; }
+}
+
+/* ---------- Abertura da história ---------- */
+.abertura { padding-block: clamp(56px, 9vw, 120px) 40px; border-top: 1px solid var(--linha); }
+.abertura-grade { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+.abertura-texto { display: grid; gap: 18px; min-width: 0; }
+.figura { margin: 0; }
+.figura .ilustra { display: block; height: auto; border-radius: var(--raio); box-shadow: var(--sombra); width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.figura figcaption { font: italic 400 0.9rem/1.4 var(--f-display); color: var(--tinta-suave); padding-top: 10px; }
+.elenco { display: grid; gap: 10px; padding-top: 6px; list-style: none; margin: 0; padding-left: 0; }
+.elenco li { display: grid; grid-template-columns: 14px 1fr; gap: 12px; align-items: baseline; }
+.elenco li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--cor); transform: translateY(2px); }
+.elenco b { font-weight: 600; }
+.nota-cordao {
+  display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start;
+  padding: 16px 18px; border-radius: 14px; background: var(--papel-2); font-size: 0.93rem; color: var(--tinta-suave);
+}
+.nota-cordao svg { width: 40px; height: 40px; }
+@media (max-width: 860px) { .abertura-grade { grid-template-columns: 1fr; } .abertura-grade .figura { order: -1; } }
+
+/* ---------- Capítulos (rolagem com palco fixo) ---------- */
+.historia {
+  background: color-mix(in srgb, var(--cena) 9%, var(--papel));
+  transition: background-color var(--t-lenta);
+  padding-block: 24px 40px;
+}
+.historia[data-cena="silencio"] { --cena: var(--folha); }
+.historia[data-cena="etapas"]   { --cena: var(--ceu); }
+.historia[data-cena="aviso"]    { --cena: var(--ambar); }
+.capitulos-grade { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); }
+.palco { position: sticky; top: 110px; align-self: start; padding-top: 12vh; }
+.palco-moldura { position: relative; aspect-ratio: 4 / 3; border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra); background: var(--papel-2); }
+.palco-moldura .ilustra {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transform: scale(1.06) translateY(10px);
+  transition: opacity var(--t-lenta), transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.palco-moldura .ilustra.ativa { opacity: 1; transform: none; }
+.palco-legenda { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding-top: 14px; font-size: 0.9rem; color: var(--tinta-suave); }
+.passos { display: flex; gap: 8px; }
+.passos span { width: 28px; height: 4px; border-radius: 4px; background: var(--linha); transition: background var(--t-lenta); }
+.passos span.ativo { background: var(--cena); }
+.capitulo {
+  min-height: 82vh; display: grid; align-content: center; gap: 18px; padding-block: 8vh;
+  min-width: 0;
+}
+.capitulo .figura { display: none; }
+.capitulo-num { font: italic 500 1rem/1 var(--f-display); color: var(--cena); transition: color var(--t-lenta); }
+.capitulo p { max-width: 32em; }
+.ajuste {
+  display: grid; grid-template-columns: 48px 1fr; gap: 14px; align-items: center;
+  padding: 14px 16px; border-radius: 14px; background: var(--papel);
+  box-shadow: inset 0 0 0 1px var(--linha);
+}
+.ajuste svg { width: 48px; height: 48px; }
+.ajuste b { display: block; font-weight: 600; }
+.ajuste span { color: var(--tinta-suave); font-size: 0.93rem; }
+.no-tevejo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--tinta-suave); font-size: 0.95rem; }
+.link-seta { font-weight: 600; color: var(--tinta); text-decoration: none; border-bottom: 2px solid var(--cena); padding-bottom: 2px; transition: border-color var(--t-lenta); }
+.link-seta:hover { color: var(--indigo); }
+/* entrada suave: o texto está sempre visível; só desliza um pouco ao chegar */
+.movimento .capitulo > * { transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+.movimento .capitulo:not(.visto) > * { transform: translateY(18px); }
+@media (max-width: 860px) {
+  .capitulos-grade { grid-template-columns: 1fr; }
+  .palco { display: none; }
+  .capitulo { min-height: 0; padding-block: 36px; }
+  .capitulo .figura { display: block; }
+}
+
+/* ---------- Fechamento da cena ---------- */
+.varal { padding-block: clamp(56px, 8vw, 104px); text-align: center; }
+.varal .largura { display: grid; gap: 22px; justify-items: center; }
+.varal .figura { max-width: 760px; width: 100%; }
+.varal .lead { margin-inline: auto; }
+
+/* ---------- O que você encontra ---------- */
+.recursos { padding-block: clamp(56px, 8vw, 104px); border-top: 1px solid var(--linha); }
+.recursos-topo { display: grid; gap: 14px; max-width: 40em; padding-bottom: 36px; }
+.recursos-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--tinta); }
+.recurso { display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; padding: 28px 28px 32px 0; min-width: 0; }
+.recurso + .recurso { padding-left: 28px; border-left: 1px solid var(--linha); }
+.recurso svg.icone { width: 64px; height: 64px; }
+.recurso h3 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); }
+.recurso p { color: var(--tinta-suave); }
+@media (max-width: 860px) {
+  .recursos-lista { grid-template-columns: 1fr; }
+  .recurso, .recurso + .recurso { padding: 26px 0; border-left: 0; }
+  .recurso + .recurso { border-top: 1px solid var(--linha); }
+}
+
+/* ---------- Convite final ---------- */
+.convite { background: var(--faixa-escura); color: var(--sobre-escuro); padding-block: clamp(64px, 9vw, 120px); position: relative; overflow: hidden; }
+.convite-grade { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; }
+.convite h2 { color: var(--sobre-escuro); }
+.convite h2 .italico { color: #F5D170; }
+.convite p { color: rgba(255, 252, 247, 0.74); max-width: 32em; }
+.convite .conteudo { display: grid; gap: 20px; min-width: 0; }
+.convite .botao-primario { background: #FFFCF7; color: #1D1A3A; }
+.convite .botao-primario:hover { background: #F5D170; }
+.convite .botao-secundario { background: transparent; color: #FFFCF7; box-shadow: inset 0 0 0 1.5px rgba(255, 252, 247, 0.35); }
+.convite .botao-secundario:hover { box-shadow: inset 0 0 0 1.5px #FFFCF7; }
+.gui-convite { width: clamp(120px, 16vw, 190px); transform-origin: 50% 100%; animation: aceno 3.2s ease-in-out infinite; }
+.convite-acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 700px) { .convite-grade { grid-template-columns: 1fr; } .gui-convite { width: 110px; order: -1; } }
+
+.rodape { padding-block: 28px; font-size: 0.88rem; color: var(--tinta-suave); border-top: 1px solid var(--linha); }
+.rodape .largura { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+/* ---------- Aviso de prévia ---------- */
+.aviso-rota {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 70;
+  transform: translate(-50%, 140%); opacity: 0;
+  background: var(--tinta); color: var(--papel); padding: 12px 18px; border-radius: 999px;
+  font-size: 0.92rem; box-shadow: var(--sombra); max-width: calc(100% - 32px); text-align: center;
+  transition: transform 300ms ease, opacity 300ms ease;
+}
+.aviso-rota.mostrar { transform: translate(-50%, 0); opacity: 1; }
+
+/* ---------- Pausa de animações ---------- */
+.pausado *, .pausado *::before, .pausado *::after { animation-play-state: paused !important; }
+.pausado .palco-moldura .ilustra, .pausado .capitulo > * { transition-duration: 1ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+
+<header class="topo">
+  <div class="gutter">
+    <div class="largura topo-linha">
+      <a class="marca" href="#inicio" aria-label="TeVejo, início"><img src="imagens/logo.svg" alt="TeVejo" width="119" height="47"></a>
+      <nav class="nav" aria-label="Seções da página">
+        <a href="#historia">A história</a>
+        <a href="#comunidades">Comunidades</a>
+        <a href="#conteudos">Conteúdos</a>
+        <a href="#encontros">Encontros</a>
+      </nav>
+      <div class="topo-acoes">
+        <button class="pausa" id="botao-pausa" type="button" aria-pressed="false">
+          <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>
+          <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+          <span class="pausa-texto">Pausar animações</span>
+        </button>
+        <a class="botao botao-secundario so-desktop" href="#" data-rota="/login">Entrar</a>
+        <a class="botao botao-primario so-desktop" href="#" data-rota="/cadastro">Criar conta</a>
+        <button class="menu-botao" id="botao-menu" type="button" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="largura menu-movel" id="menu-movel" aria-label="Menu" hidden>
+      <a href="#historia">A história</a>
+      <a href="#comunidades">Comunidades</a>
+      <a href="#conteudos">Conteúdos</a>
+      <a href="#encontros">Encontros</a>
+      <div class="botoes">
+        <a class="botao botao-primario" href="#" data-rota="/cadastro">Criar conta</a>
+        <a class="botao botao-secundario" href="#" data-rota="/login">Entrar</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+  <!-- HERO -->
+  <section class="hero gutter" aria-labelledby="titulo-hero">
+    <div class="largura hero-grade">
+      <div class="hero-texto">
+        <p class="rotulo">Autismo, convivência e comunidade</p>
+        <h1 id="titulo-hero">E se o mundo também <span class="italico">se adaptasse?</span></h1>
+        <p class="lead">O TeVejo reúne pessoas autistas, famílias, cuidadores e educadores. Aqui você troca experiências, aprende com fontes confiáveis e encontra gente para conversar perto de você.</p>
+        <div class="hero-acoes">
+          <a class="botao botao-primario" href="#" data-rota="/cadastro">Criar conta grátis
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="botao botao-secundario" href="#historia">Ver a história</a>
+        </div>
+        <ul class="para-quem" aria-label="Para quem é o TeVejo">
+          <li>Pessoas autistas</li><li>Famílias</li><li>Cuidadores</li><li>Educadores</li>
+        </ul>
+      </div>
+
+      <!-- Matriz de gravura: o rolo passa e a tinta revela o girassol -->
+      <figure class="matriz" aria-label="Uma gravura de girassol sendo entintada, com o Gui ao lado">
+        <div class="matriz-papel">
+          <svg viewBox="0 0 400 500" aria-hidden="true">
+            <defs>
+              <g id="flor">
+                <circle r="62"/>
+                <path id="petala" d="M0-78L22-150L0-176L-22-150Z"/>
+                <use href="#petala" transform="rotate(30)"/><use href="#petala" transform="rotate(60)"/><use href="#petala" transform="rotate(90)"/>
+                <use href="#petala" transform="rotate(120)"/><use href="#petala" transform="rotate(150)"/><use href="#petala" transform="rotate(180)"/>
+                <use href="#petala" transform="rotate(210)"/><use href="#petala" transform="rotate(240)"/><use href="#petala" transform="rotate(270)"/>
+                <use href="#petala" transform="rotate(300)"/><use href="#petala" transform="rotate(330)"/>
+              </g>
+              <clipPath id="tinta"><rect class="revela" x="0" y="0" width="400" height="500"/></clipPath>
+            </defs>
+            <!-- entalhe (sem tinta) -->
+            <g transform="translate(200 220) scale(.78)" fill="none" stroke="#D8CFBF" stroke-width="3.5"><use href="#flor"/></g>
+            <g stroke="#E6DED0" stroke-width="3"><path d="M40 430H360M40 448H300"/></g>
+            <!-- impressão com tinta -->
+            <g clip-path="url(#tinta)">
+              <rect width="400" height="500" fill="#1D1A3A"/>
+              <g transform="translate(200 220) scale(.78)" fill="#F2C14E"><use href="#flor"/></g>
+              <circle cx="200" cy="220" r="27" fill="#1D1A3A"/>
+              <g fill="#1D1A3A"><circle cx="190" cy="211" r="3.5" fill="#F2C14E"/><circle cx="208" cy="216" r="3.5" fill="#F2C14E"/><circle cx="196" cy="230" r="3.5" fill="#F2C14E"/><circle cx="211" cy="231" r="3.5" fill="#F2C14E"/></g>
+              <text x="40" y="440" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="26" fill="#FFFCF7">te vejo, do seu jeito.</text>
+            </g>
+            <!-- rolo de tinta -->
+            <g class="rolo">
+              <rect x="0" y="-10" width="46" height="520" rx="23" fill="#2C2A45"/>
+              <rect x="10" y="-10" width="8" height="520" rx="4" fill="#4B4870"/>
+            </g>
+          </svg>
+        </div>
+        <svg class="gui-hero" viewBox="0 0 13.10 19.90" role="img" aria-label="Gui, o guia do TeVejo, com o cordão de girassol">
+          <path d="M7.85 7.77C9.30 7.77 10.36 8.40 11.10 9.68C11.77 10.84 12.09 12.57 12.09 14.79L12.09 18.92L11.56 18.92C10.08 18.92 8.98 18.57 8.31 17.83C7.64 17.09 7.32 15.92 7.32 14.30L7.32 7.77Z" fill="#5AA6E1"/>
+          <path d="M5.81 14.26C5.81 15.89 5.49 17.09 4.82 17.79C4.15 18.54 3.05 18.89 1.57 18.89L1.04 18.89L1.04 14.76C1.04 11.37 1.82 9.22 3.33 8.23C3.87 7.91 4.50 7.73 5.28 7.73L5.81 7.73Z" fill="#5AA6E1"/>
+          <path d="M3.23 4.17C3.23 3.71 3.26 3.32 3.37 2.93C3.48 2.55 3.62 2.23 3.79 1.95C4.22 1.35 4.82 1.03 5.59 1.03L5.95 1.03L5.95 7.21L5.70 7.21C4.89 7.21 4.29 6.92 3.83 6.36C3.41 5.83 3.19 5.09 3.19 4.17Z" fill="#635AE0"/>
+          <path d="M6.76 1.03L7.11 1.03C7.89 1.03 8.49 1.35 8.91 1.95C9.30 2.51 9.48 3.25 9.48 4.17C9.48 5.09 9.26 5.83 8.84 6.36C8.42 6.92 7.78 7.20 6.97 7.20L6.72 7.20L6.72 1.03Z" fill="#635AE0"/>
+          <ellipse cx="4.75" cy="4.35" rx="0.62" ry="0.74" fill="#FFFFFF"/><circle cx="4.78" cy="4.45" r="0.44" fill="#121214"/><circle cx="4.92" cy="4.28" r="0.14" fill="#FFFFFF"/>
+          <ellipse cx="8.05" cy="4.35" rx="0.62" ry="0.74" fill="#FFFFFF"/><circle cx="8.02" cy="4.45" r="0.44" fill="#121214"/><circle cx="8.16" cy="4.28" r="0.14" fill="#FFFFFF"/>
+          <circle cx="4.1" cy="5.3" r="0.34" fill="#E57373" opacity=".45"/><circle cx="8.7" cy="5.3" r="0.34" fill="#E57373" opacity=".45"/>
+          <path d="M3.55 7.75Q5.0 7.55 6.55 11.6Q8.1 7.55 9.55 7.75" fill="none" stroke="#2F8F5B" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="6.55" cy="12.5" r="1.05" fill="#F2C14E"/><circle cx="6.55" cy="12.5" r="0.42" fill="#594822"/>
+        </svg>
+        <figcaption class="matriz-legenda"><span>Gravura em linóleo</span><span>prova 1/3</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ABERTURA -->
+  <section class="abertura gutter" id="historia" aria-labelledby="titulo-oficina">
+    <div class="largura abertura-grade">
+      <div class="abertura-texto">
+        <p class="rotulo">Uma tarde em Natal</p>
+        <h2 id="titulo-oficina">Uma oficina de gravura. Três pessoas. A mesma atividade.</h2>
+        <p class="lead">Ninguém precisou se esforçar mais que os outros para participar. A oficina fez três ajustes pequenos, um para cada pessoa.</p>
+        <ul class="elenco">
+          <li style="--cor: #D99A2B"><span><b>Lia</b> sente o barulho da sala mais forte que a maioria.</span></li>
+          <li style="--cor: #3E7CC0"><span><b>Caio</b> entende melhor o que vê do que o que escuta.</span></li>
+          <li style="--cor: #8E63D6"><span><b>Rosa</b> precisa saber das mudanças com antecedência.</span></li>
+        </ul>
+        <div class="nota-cordao">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 4Q14 4 20 22Q26 4 32 4" fill="none" stroke="#2F8F5B" stroke-width="3" stroke-linecap="round"/><rect x="13" y="20" width="14" height="16" rx="3" fill="#2F8F5B"/><circle cx="20" cy="28" r="5" fill="#F2C14E"/><circle cx="20" cy="28" r="2" fill="#594822"/></svg>
+          <span>Lia e Rosa usam o cordão de girassol. Ele avisa, sem precisar explicar, que a pessoa pode precisar de mais tempo ou calma. Usar é opcional.</span>
+        </div>
+      </div>
+      <figure class="figura">
+        <img class="ilustra" src="imagens/oficina.svg" alt="Lia, Caio e Rosa trabalham lado a lado numa mesa de oficina, com matrizes, papel e rolo de tinta." width="800" height="600">
+      </figure>
+    </div>
+  </section>
+
+  <!-- CAPÍTULOS -->
+  <section class="historia gutter" id="capitulos" data-cena="silencio" aria-label="Os três ajustes">
+    <div class="largura capitulos-grade">
+      <div class="capitulos">
+        <article class="capitulo" data-cena="silencio" aria-labelledby="cap1">
+          <p class="capitulo-num">Capítulo 1 de 3 · Lia</p>
+          <h3 id="cap1">Um canto mais silencioso</h3>
+          <figure class="figura"><img class="ilustra" src="imagens/silencio.svg" alt="Lia, de fones, trabalha numa mesa perto da janela; o barulho do resto da sala fica ao fundo." width="800" height="600" loading="lazy"></figure>
+          <p>Para Lia, a conversa da sala soa como se tudo estivesse no volume máximo. A oficina reservou uma mesa perto da janela, liberou os fones e pendurou uma placa pedindo voz baixa.</p>
+          <div class="ajuste">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#2F8F5B" opacity=".14"/><path d="M13 27v-3a11 11 0 0 1 22 0v3" fill="none" stroke="#2F8F5B" stroke-width="3" stroke-linecap="round"/><rect x="10" y="25" width="7" height="11" rx="3" fill="#2F8F5B"/><rect x="31" y="25" width="7" height="11" rx="3" fill="#2F8F5B"/></svg>
+            <div><b>O ajuste: menos estímulos</b><span>Lia termina a matriz no mesmo tempo que o grupo.</span></div>
+          </div>
+          <p class="no-tevejo">Nas comunidades, quem vive isso troca o que funciona.<a class="link-seta" href="#comunidades">Comunidades</a></p>
+        </article>
+
+        <article class="capitulo" data-cena="etapas" aria-labelledby="cap2">
+          <p class="capitulo-num">Capítulo 2 de 3 · Caio</p>
+          <h3 id="cap2">As etapas, uma imagem por vez</h3>
+          <figure class="figura"><img class="ilustra" src="imagens/etapas.svg" alt="Painel com quatro etapas ilustradas: desenhar, entalhar, entintar e imprimir; Caio está na terceira." width="800" height="600" loading="lazy"></figure>
+          <p>Instrução falada e comprida se perde no meio. Caio acompanha um painel com as quatro etapas da gravura e sabe sempre em qual está e o que vem depois.</p>
+          <div class="ajuste">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#3E7CC0" opacity=".14"/><rect x="9" y="15" width="8" height="18" rx="2" fill="#3E7CC0"/><rect x="20" y="15" width="8" height="18" rx="2" fill="#3E7CC0"/><rect x="31" y="15" width="8" height="18" rx="2" fill="none" stroke="#3E7CC0" stroke-width="2.5"/></svg>
+            <div><b>O ajuste: informação visual</b><span>Caio não precisa perguntar o que fazer a cada passo.</span></div>
+          </div>
+          <p class="no-tevejo">Os conteúdos explicam com clareza e sempre mostram a fonte.<a class="link-seta" href="#conteudos">Conteúdos educativos</a></p>
+        </article>
+
+        <article class="capitulo" data-cena="aviso" aria-labelledby="cap3">
+          <p class="capitulo-num">Capítulo 3 de 3 · Rosa</p>
+          <h3 id="cap3">O aviso chega antes</h3>
+          <figure class="figura"><img class="ilustra" src="imagens/aviso.svg" alt="Rosa lê no celular o aviso da véspera: a oficina muda para a Sala 4, com o mapa do caminho." width="800" height="600" loading="lazy"></figure>
+          <p>Mudança de última hora desorganiza o dia inteiro. Na véspera, Rosa recebe uma mensagem: a oficina vai para a Sala 4, no térreo, com o mapa do caminho.</p>
+          <div class="ajuste">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#B7791F" opacity=".16"/><rect x="12" y="13" width="24" height="23" rx="4" fill="none" stroke="#B7791F" stroke-width="2.5"/><path d="M12 20h24M18 10v6M30 10v6" stroke="#B7791F" stroke-width="2.5" stroke-linecap="round"/><path d="M19 28l3 3 6-7" fill="none" stroke="#B7791F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>O ajuste: previsibilidade</b><span>Rosa chega na sala certa, na hora certa, sem susto.</span></div>
+          </div>
+          <p class="no-tevejo">Os encontros mostram data, local e detalhes com antecedência.<a class="link-seta" href="#encontros">Encontros</a></p>
+        </article>
+      </div>
+
+      <div class="palco" aria-hidden="true">
+        <div class="palco-moldura">
+          <img class="ilustra ativa" src="imagens/silencio.svg" alt="" data-cena="silencio" width="800" height="600">
+          <img class="ilustra" src="imagens/etapas.svg" alt="" data-cena="etapas" width="800" height="600">
+          <img class="ilustra" src="imagens/aviso.svg" alt="" data-cena="aviso" width="800" height="600">
+        </div>
+        <div class="palco-legenda">
+          <span class="passos"><span class="ativo"></span><span></span><span></span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VARAL -->
+  <section class="varal gutter" aria-labelledby="titulo-varal">
+    <div class="largura">
+      <p class="rotulo">Fim da tarde</p>
+      <h2 id="titulo-varal">Três ajustes. <span class="italico">Três gravuras</span> no varal.</h2>
+      <p class="lead">Nenhuma das adaptações mudou a oficina para os outros. Mudou quem conseguiu participar dela.</p>
+      <figure class="figura">
+        <img class="ilustra" src="imagens/varal.svg" alt="Três gravuras secam num varal: um girassol, ondas do mar e uma casa. Lia, Caio e Rosa estão logo abaixo." width="800" height="600" loading="lazy">
+      </figure>
+    </div>
+  </section>
+
+  <!-- RECURSOS -->
+  <section class="recursos gutter" aria-labelledby="titulo-recursos">
+    <div class="largura">
+      <div class="recursos-topo">
+        <p class="rotulo">No TeVejo</p>
+        <h2 id="titulo-recursos">Três jeitos de começar</h2>
+      </div>
+      <ul class="recursos-lista">
+        <li class="recurso" id="comunidades">
+          <svg class="icone" viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="24" r="9" fill="#2F8F5B"/><path d="M8 50c0-9 7-16 16-16s16 7 16 16z" fill="#2F8F5B"/><circle cx="42" cy="22" r="8" fill="#F2C14E"/><path d="M30 50c1-8 6-14 13-14 7 0 13 6 13 14z" fill="#F2C14E"/></svg>
+          <h3>Comunidades</h3>
+          <p>Grupos sobre rotina, escola, direitos e sensibilidade, com moderação. Pergunte, conte o que funcionou para você e leia sem pressa.</p>
+          <a class="link-seta" href="#" data-rota="/comunidades">Explorar comunidades</a>
+        </li>
+        <li class="recurso" id="conteudos">
+          <svg class="icone" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 14c9-3 18-2 26 4v36c-8-6-17-7-26-4z" fill="#3E7CC0"/><path d="M58 14c-9-3-18-2-26 4v36c8-6 17-7 26-4z" fill="#7DB4EE"/><path d="M44 12v18l4-3 4 3V12" fill="#F2C14E"/></svg>
+          <h3>Conteúdos educativos</h3>
+          <p>Textos escritos por curadores, em linguagem clara e sempre com a fonte. Para entender o autismo e os seus direitos.</p>
+          <a class="link-seta" href="#" data-rota="/conteudo-educacional">Ler os conteúdos</a>
+        </li>
+        <li class="recurso" id="encontros">
+          <svg class="icone" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="40" height="40" rx="6" fill="#B7791F"/><rect x="8" y="12" width="40" height="11" rx="5" fill="#8A5A12"/><g fill="#FFFCF7"><rect x="15" y="29" width="7" height="7" rx="1.5"/><rect x="25" y="29" width="7" height="7" rx="1.5"/><rect x="15" y="39" width="7" height="7" rx="1.5"/></g><path d="M48 30a9 9 0 0 1 9 9c0 7-9 15-9 15s-9-8-9-15a9 9 0 0 1 9-9z" fill="#F2C14E"/><circle cx="48" cy="39" r="3.2" fill="#8A5A12"/></svg>
+          <h3>Encontros</h3>
+          <p>Rodas de conversa e eventos, presenciais ou on-line, com data, local e o que esperar informados antes.</p>
+          <a class="link-seta" href="#" data-rota="/encontros">Ver os encontros</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CONVITE -->
+  <section class="convite gutter" aria-labelledby="titulo-convite">
+    <div class="largura convite-grade">
+      <div class="conteudo">
+        <h2 id="titulo-convite">O seu jeito <span class="italico">tem lugar</span> aqui.</h2>
+        <p>Crie sua conta para participar das comunidades e dos encontros. Os conteúdos ficam abertos para qualquer pessoa ler.</p>
+        <div class="convite-acoes">
+          <a class="botao botao-primario" href="#" data-rota="/cadastro">Criar conta grátis</a>
+          <a class="botao botao-secundario" href="#" data-rota="/comunidades">Explorar comunidades</a>
+        </div>
+      </div>
+      <svg class="gui-convite" viewBox="0 0 13.10 19.90" role="img" aria-label="Gui, o guia do TeVejo, acenando com o cordão de girassol">
+        <path d="M7.85 7.77C9.30 7.77 10.36 8.40 11.10 9.68C11.77 10.84 12.09 12.57 12.09 14.79L12.09 18.92L11.56 18.92C10.08 18.92 8.98 18.57 8.31 17.83C7.64 17.09 7.32 15.92 7.32 14.30L7.32 7.77Z" fill="#5AA6E1"/>
+        <path d="M5.81 14.26C5.81 15.89 5.49 17.09 4.82 17.79C4.15 18.54 3.05 18.89 1.57 18.89L1.04 18.89L1.04 14.76C1.04 11.37 1.82 9.22 3.33 8.23C3.87 7.91 4.50 7.73 5.28 7.73L5.81 7.73Z" fill="#5AA6E1"/>
+        <path d="M3.23 4.17C3.23 3.71 3.26 3.32 3.37 2.93C3.48 2.55 3.62 2.23 3.79 1.95C4.22 1.35 4.82 1.03 5.59 1.03L5.95 1.03L5.95 7.21L5.70 7.21C4.89 7.21 4.29 6.92 3.83 6.36C3.41 5.83 3.19 5.09 3.19 4.17Z" fill="#635AE0"/>
+        <path d="M6.76 1.03L7.11 1.03C7.89 1.03 8.49 1.35 8.91 1.95C9.30 2.51 9.48 3.25 9.48 4.17C9.48 5.09 9.26 5.83 8.84 6.36C8.42 6.92 7.78 7.20 6.97 7.20L6.72 7.20L6.72 1.03Z" fill="#635AE0"/>
+        <ellipse cx="4.75" cy="4.35" rx="0.62" ry="0.74" fill="#FFFFFF"/><circle cx="4.78" cy="4.45" r="0.44" fill="#121214"/><circle cx="4.92" cy="4.28" r="0.14" fill="#FFFFFF"/>
+        <ellipse cx="8.05" cy="4.35" rx="0.62" ry="0.74" fill="#FFFFFF"/><circle cx="8.02" cy="4.45" r="0.44" fill="#121214"/><circle cx="8.16" cy="4.28" r="0.14" fill="#FFFFFF"/>
+        <circle cx="4.1" cy="5.3" r="0.34" fill="#E57373" opacity=".45"/><circle cx="8.7" cy="5.3" r="0.34" fill="#E57373" opacity=".45"/>
+        <path d="M3.55 7.75Q5.0 7.55 6.55 11.6Q8.1 7.55 9.55 7.75" fill="none" stroke="#2F8F5B" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6.55" cy="12.5" r="1.05" fill="#F2C14E"/><circle cx="6.55" cy="12.5" r="0.42" fill="#594822"/>
+      </svg>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape gutter">
+  <div class="largura">
+    <span>TeVejo · plataforma sobre autismo, convivência e comunidade</span>
+    <span>Prévia para avaliação. As pessoas e a oficina são fictícias.</span>
+  </div>
+</footer>
+
+<div class="aviso-rota" id="aviso-rota" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  /* As ilustrações são arquivos SVG separados (para reutilizar). Na página, elas entram
+     direto no HTML, para os textos dos desenhos usarem a mesma fonte do site. */
+  if (!window.fetch || !window.DOMParser) return;
+  document.querySelectorAll('img.ilustra').forEach(function (img) {
+    fetch(img.getAttribute('src')).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (txt) {
+      var svg = new DOMParser().parseFromString(txt, 'image/svg+xml').documentElement;
+      if (!svg || svg.nodeName.toLowerCase() !== 'svg') return;
+      svg = document.importNode(svg, true);
+      svg.setAttribute('class', img.getAttribute('class'));
+      if (img.hasAttribute('data-cena')) svg.setAttribute('data-cena', img.getAttribute('data-cena'));
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      if (img.alt) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', img.alt); }
+      else { svg.removeAttribute('role'); svg.removeAttribute('aria-label'); svg.setAttribute('aria-hidden', 'true'); }
+      svg.setAttribute('focusable', 'false');
+      img.replaceWith(svg);
+    }).catch(function () { /* sem fetch: fica a imagem, com a fonte do sistema */ });
+  });
+})();
+(function () {
+  var raiz = document.documentElement;
+  var CHAVE = 'tevejo-previa-pausado';
+
+  /* ----- Pausar animações (lembra a escolha; começa pausado com reduzir movimento) ----- */
+  var botaoPausa = document.getElementById('botao-pausa');
+  var textoPausa = botaoPausa.querySelector('.pausa-texto');
+  var reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var salvo = null;
+  try { salvo = localStorage.getItem(CHAVE); } catch (e) {}
+  aplicarPausa(salvo === null ? reduzir : salvo === '1');
+
+  function aplicarPausa(pausado) {
+    raiz.classList.toggle('pausado', pausado);
+    raiz.classList.toggle('movimento', !pausado);
+    botaoPausa.setAttribute('aria-pressed', String(pausado));
+    var rotulo = pausado ? 'Retomar animações' : 'Pausar animações';
+    textoPausa.textContent = rotulo;
+    botaoPausa.setAttribute('aria-label', rotulo);
+  }
+  botaoPausa.addEventListener('click', function () {
+    var novo = !raiz.classList.contains('pausado');
+    aplicarPausa(novo);
+    try { localStorage.setItem(CHAVE, novo ? '1' : '0'); } catch (e) {}
+  });
+
+  /* ----- Menu do celular ----- */
+  var botaoMenu = document.getElementById('botao-menu');
+  var menu = document.getElementById('menu-movel');
+  function abrirMenu(aberto) {
+    menu.hidden = !aberto;
+    botaoMenu.setAttribute('aria-expanded', String(aberto));
+    botaoMenu.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
+  }
+  botaoMenu.addEventListener('click', function () { abrirMenu(menu.hidden); });
+  menu.addEventListener('click', function (e) { if (e.target.closest('a')) abrirMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { abrirMenu(false); botaoMenu.focus(); } });
+
+  /* ----- Links que, na versão oficial, abrem páginas do TeVejo ----- */
+  var aviso = document.getElementById('aviso-rota');
+  var timer;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-rota]');
+    if (!a) return;
+    e.preventDefault();
+    aviso.textContent = 'Prévia: na versão oficial este botão abre ' + a.getAttribute('data-rota');
+    aviso.classList.add('mostrar');
+    clearTimeout(timer);
+    timer = setTimeout(function () { aviso.classList.remove('mostrar'); }, 2600);
+  });
+
+  /* ----- Capítulos: a cena e a cor acompanham a rolagem ----- */
+  var historia = document.getElementById('capitulos');
+  var capitulos = Array.prototype.slice.call(document.querySelectorAll('.capitulo'));
+  var passos = document.querySelectorAll('.passos span');
+  function mostrarCena(cena) {
+    if (historia.getAttribute('data-cena') === cena) return;
+    historia.setAttribute('data-cena', cena);
+    document.querySelectorAll('.palco-moldura .ilustra').forEach(function (img) { img.classList.toggle('ativa', img.getAttribute('data-cena') === cena); });
+    capitulos.forEach(function (c, i) { passos[i].classList.toggle('ativo', c.getAttribute('data-cena') === cena); });
+  }
+  /* A cena é sempre a do capítulo mais perto do centro da tela, rolando para baixo ou para cima. */
+  var agendado = false;
+  function atualizarCena() {
+    agendado = false;
+    var meio = window.innerHeight / 2;
+    var melhor = null, menor = Infinity;
+    capitulos.forEach(function (c) {
+      var r = c.getBoundingClientRect();
+      var dist = r.top <= meio && r.bottom >= meio ? 0 : Math.min(Math.abs(r.top - meio), Math.abs(r.bottom - meio));
+      if (dist < menor) { menor = dist; melhor = c; }
+    });
+    if (melhor) mostrarCena(melhor.getAttribute('data-cena'));
+  }
+  function agendar() { if (!agendado) { agendado = true; requestAnimationFrame(atualizarCena); } }
+  window.addEventListener('scroll', agendar, { passive: true });
+  window.addEventListener('resize', agendar);
+  atualizarCena();
+
+  if ('IntersectionObserver' in window) {
+    var olhoEntrada = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('visto'); olhoEntrada.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    capitulos.forEach(function (c) { olhoEntrada.observe(c); });
+  } else {
+    capitulos.forEach(function (c) { c.classList.add('visto'); });
+  }
+})();
+</script>

@@ -1,0 +1,26 @@
+$ curl http://127.0.0.1:30080/api/health/   (DEPOIS da atualização)
+{"status":"ok","banco":"ok","engine":"postgresql","versao":"dc39c65cc0d25e6a1d0ebb8e39ceaa6d07a512e3"}
+
+$ kubectl -n tevejo get deploy
+NOME       IMAGEM
+backend    ramoncout0/tevejo-backend:dc39c65cc0d25e6a1d0ebb8e39ceaa6d07a512e3
+frontend   ramoncout0/tevejo-frontend:dc39c65cc0d25e6a1d0ebb8e39ceaa6d07a512e3
+
+$ kubectl -n tevejo rollout history deployment/backend
+deployment.apps/backend 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+
+
+$ kubectl -n tevejo get pods -o wide
+NAME                             READY   STATUS      RESTARTS   AGE   IP           NODE                  NOMINATED NODE   READINESS GATES
+backend-678c79b6d9-j69hk         1/1     Running     0          31s   10.42.0.12   k3d-tevejo-agent-0    <none>           <none>
+backend-678c79b6d9-n5xxw         1/1     Running     0          33s   10.42.2.9    k3d-tevejo-server-0   <none>           <none>
+backend-migrate-948623d0-25blj   0/1     Completed   0          11m   10.42.1.8    k3d-tevejo-agent-1    <none>           <none>
+backend-migrate-dc39c65c-9mfhs   0/1     Completed   0          53s   10.42.2.8    k3d-tevejo-server-0   <none>           <none>
+backend-migrate-local1-bbnl9     0/1     Completed   0          38m   10.42.0.5    k3d-tevejo-agent-0    <none>           <none>
+db-0                             1/1     Running     0          39m   10.42.1.6    k3d-tevejo-agent-1    <none>           <none>
+frontend-ccd88f47b-tlmlp         1/1     Running     0          98s   10.42.2.7    k3d-tevejo-server-0   <none>           <none>
+frontend-ccd88f47b-x2gsj         1/1     Running     0          90s   10.42.0.11   k3d-tevejo-agent-0    <none>           <none>

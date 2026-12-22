@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Painel luminoso e cadeira de espera com ficha de atendimento.">
+  <rect width="800" height="600" fill="#EAF3FB"/>
+  <circle cx="686" cy="96" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="114" cy="146" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#CFE6F7"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(499 248) scale(1.35)"><rect x="-103" y="-90" width="206" height="112" rx="12" fill="#635AE0"/><rect x="-84" y="-70" width="168" height="72" rx="12" fill="#FFFCF7"/><circle cx="-43" cy="-34" r="10" fill="#9DCFAA"/><circle cx="0" cy="-34" r="10" fill="#F2C14E"/><circle cx="43" cy="-34" r="10" fill="#E57373"/></g>
+    <g transform="translate(212 385) scale(1.14)"><rect x="-55" y="-98" width="110" height="87" rx="22" fill="#5AA6E1"/><rect x="-65" y="-17" width="130" height="42" rx="12" fill="#9DCFAA"/><path d="M-45 26L-57 70M45 26L57 70" fill="none"/></g>
+    <g transform="translate(467 416) scale(0.85)"><rect x="-82" y="-48" width="164" height="96" rx="12" fill="#FFFCF7"/><circle cx="-42" cy="-1" r="13" fill="#F2C14E"/><path d="M-14 -14h62" fill="none"/><path d="M-15 16h43" fill="none"/></g>
+  </g>
+</svg>

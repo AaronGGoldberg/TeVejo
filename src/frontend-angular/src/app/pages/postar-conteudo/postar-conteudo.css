@@ -1,0 +1,4 @@
+/* Estilos legados removidos. O componente usa o design system TeVejo (tv-* em src/styles.css). */
+:host {
+  display: block;
+}

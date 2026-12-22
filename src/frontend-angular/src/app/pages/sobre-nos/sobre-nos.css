@@ -1,0 +1,317 @@
+:host {
+  display: block;
+}
+
+.sobre {
+  --uva: #302454;
+  max-width: 74rem;
+  margin-inline: auto;
+  padding-bottom: 3rem;
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+}
+
+h1,
+h2 {
+  font-family: var(--tv-font-display);
+  line-height: 1.1;
+}
+h1 {
+  font-size: clamp(2.4rem, 5.8vw, 4.8rem);
+  letter-spacing: -0.052em;
+  margin: 0.45rem 0 0.75rem;
+}
+h2 {
+  font-size: clamp(1.7rem, 3.6vw, 2.75rem);
+  letter-spacing: -0.035em;
+  margin: 0 0 0.75rem;
+}
+p {
+  line-height: 1.65;
+}
+p + p {
+  margin-top: 1rem;
+}
+.rotulo {
+  display: block;
+  font-weight: 750;
+  font-size: 0.85rem;
+  margin-bottom: 0.4rem;
+  color: var(--color-tv-primary-ink);
+}
+
+.abertura {
+  width: 80%;
+  margin-inline: auto;
+  display: grid;
+  isolation: isolate;
+  border-radius: clamp(1rem, 3vw, 2rem);
+  overflow: hidden;
+  background: var(--uva);
+  color: white;
+}
+.foto-equipe {
+  grid-area: 1 / 1;
+  margin: 0;
+  position: relative;
+}
+.foto-equipe img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.foto-equipe::after {
+  content: '';
+  position: absolute;
+  inset: 54% 0 0;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgb(25 18 44 / 92%));
+}
+.foto-equipe figcaption {
+  position: absolute;
+  z-index: 1;
+  bottom: 0.75rem;
+  right: 1.25rem;
+  font-size: 0.73rem;
+  color: #eee9fb;
+}
+.abertura-texto {
+  grid-area: 1 / 1;
+  align-self: end;
+  position: relative;
+  max-width: min(100%, 44rem);
+  text-shadow: 0 1px 4px rgb(15 10 27 / 80%);
+  padding: 0 clamp(0.75rem, 3vw, 2rem) clamp(0.85rem, 2.8vw, 2.5rem);
+}
+.abertura-texto .rotulo {
+  color: #d2f7ed;
+}
+.abertura-texto p {
+  max-width: 31rem;
+  color: #f3eefc;
+}
+
+.historia,
+.contato {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  align-items: start;
+  gap: clamp(1rem, 5vw, 4rem);
+}
+.historia {
+  padding-inline: clamp(0rem, 3vw, 2rem);
+}
+.historia h2 {
+  border-inline-start: 0.27rem solid #55c5b3;
+  padding-inline-start: 1rem;
+}
+.principios,
+.integrantes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.principios article {
+  padding: clamp(1.15rem, 3vw, 2rem);
+  border-radius: 1.25rem;
+  border: 1px solid var(--color-tv-border);
+  border-top: 0.27rem solid #8171df;
+  background: var(--color-tv-card);
+}
+.principios article:nth-child(2) {
+  border-top-color: #4db8a7;
+}
+.principios article:nth-child(3) {
+  border-top-color: #daa73b;
+}
+.principios h2 {
+  font-size: 1.55rem;
+}
+
+.integrantes {
+  align-items: start;
+  margin-top: 1.2rem;
+}
+.integrantes details,
+.contato {
+  background: var(--color-tv-card);
+  border: 1px solid var(--color-tv-border);
+  border-radius: 1.15rem;
+}
+summary {
+  cursor: pointer;
+  font-weight: 750;
+  padding: 1.1rem 1.2rem;
+  border-radius: inherit;
+}
+summary::marker {
+  color: var(--color-tv-primary-ink);
+}
+summary:focus-visible {
+  outline: 2px solid var(--color-tv-primary-ink);
+  outline-offset: 2px;
+}
+summary:hover {
+  box-shadow: 0 0.2rem 0.75rem rgb(35 23 67 / 7%);
+}
+.perfil {
+  padding: 0 1rem 1rem;
+}
+.perfil img {
+  width: 100%;
+  border-radius: 0.75rem;
+  display: block;
+}
+.perfil p {
+  margin-top: 0.65rem;
+}
+
+.contato {
+  padding: clamp(1.15rem, 4vw, 3rem);
+}
+form,
+.dados-contato {
+  display: grid;
+  gap: 0.85rem;
+}
+.dados-contato {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+form label {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  font-weight: 650;
+}
+form button {
+  justify-self: start;
+}
+
+@media (max-width: 820px) {
+  .abertura {
+    width: 100%;
+  }
+  .historia,
+  .contato {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .integrantes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 545px) {
+  .principios,
+  .integrantes,
+  .dados-contato {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .abertura-texto {
+    animation: entrada 0.45s ease-out both;
+  }
+  summary {
+    transition: box-shadow 0.2s ease;
+  }
+}
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.abertura h1 {
+  font-size: clamp(1.3rem, 3.4vw, 3.35rem);
+  margin-block: 0.15rem 0.3rem;
+}
+.abertura-texto p {
+  margin: 0;
+  font-size: clamp(0.75rem, 1.45vw, 1.25rem);
+  line-height: 1.35;
+}
+@media (min-width: 546px) and (max-width: 1023px) {
+  .abertura-texto {
+    padding-bottom: clamp(1.6rem, 8vw, 4.5rem);
+  }
+}
+@media (max-width: 545px) {
+  .abertura-texto .rotulo {
+    font-size: 0.7rem;
+    margin-bottom: 0.15rem;
+  }
+  .abertura h1 {
+    font-size: clamp(1rem, 4.6vw, 1.5rem);
+  }
+  .abertura-texto {
+    padding: 0 0.65rem 1.1rem;
+  }
+  .foto-equipe figcaption {
+    right: 0.65rem;
+    bottom: 0.2rem;
+    font-size: 0.6rem;
+  }
+}
+.perfil img {
+  width: min(100%, 12rem);
+  height: auto;
+  margin-inline: auto;
+}
+
+.principios {
+  grid-template-columns: minmax(0, 1fr);
+}
+.principios article {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 4fr);
+  align-items: start;
+  gap: 1rem clamp(1rem, 4vw, 3rem);
+  border-top-width: 1px;
+  border-inline-start: 0.3rem solid #8171df;
+}
+.principios article:nth-child(2) {
+  border-top-color: var(--color-tv-border);
+  border-inline-start-color: #4db8a7;
+}
+.principios article:nth-child(3) {
+  border-top-color: var(--color-tv-border);
+  border-inline-start-color: #daa73b;
+}
+.principios h2 {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .principios article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 35%) {
+    .historia,
+    .principios article,
+    .equipe,
+    .contato {
+      animation: revelar-bloco linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+    .contato:focus-within {
+      animation: none;
+    }
+    @keyframes revelar-bloco {
+      from {
+        opacity: 0;
+        transform: translateY(1.25rem);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  }
+}

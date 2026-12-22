@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Algo deu errado do nosso lado | TeVejo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Radio+Canada:wght@400;500;600&display=swap"
+    />
+    <style>
+      :root {
+        --roxo: #635ae0;
+        --roxo-esc: #4a42c4;
+        --creme: #fffcf7;
+        --tinta: #121214;
+        --suave: #5b5a6b;
+        --borda: #ece6f7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        font-family: 'Radio Canada', 'Segoe UI', system-ui, sans-serif;
+        color: var(--tinta);
+        background:
+          radial-gradient(900px 480px at 8% -8%, rgba(94, 224, 205, 0.2), transparent 60%),
+          radial-gradient(900px 480px at 100% 0, rgba(99, 90, 224, 0.16), transparent 60%),
+          var(--creme);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        min-height: 100vh;
+      }
+      main {
+        width: 100%;
+        max-width: 34rem;
+        background: #fff;
+        border: 1px solid var(--borda);
+        border-radius: 22px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        box-shadow: 0 24px 60px -28px rgba(74, 66, 196, 0.45);
+      }
+      img {
+        height: 2.75rem;
+        width: auto;
+        margin-bottom: 1.25rem;
+      }
+      .codigo {
+        display: inline-block;
+        font-family: 'Fredoka', 'Segoe UI', sans-serif;
+        font-weight: 600;
+        font-size: 0.85rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--roxo-esc);
+        background: #ecebfc;
+        border-radius: 999px;
+        padding: 0.3rem 0.9rem;
+      }
+      h1 {
+        font-family: 'Fredoka', 'Segoe UI', sans-serif;
+        font-weight: 600;
+        font-size: 1.9rem;
+        line-height: 1.2;
+        margin: 1rem 0 0.75rem;
+      }
+      p {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: var(--suave);
+        margin: 0 0 1.75rem;
+      }
+      a.botao {
+        display: inline-block;
+        background: var(--roxo);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1.05rem;
+        padding: 0.85rem 1.75rem;
+        border-radius: 999px;
+        min-height: 3rem;
+      }
+      a.botao:hover,
+      a.botao:focus-visible {
+        background: #5047c8;
+        outline: 3px solid rgba(99, 90, 224, 0.35);
+        outline-offset: 2px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --creme: #17162b;
+          --tinta: #f1eefb;
+          --suave: #c9c5e6;
+          --borda: #2c2a55;
+        }
+        main {
+          background: #1e1c38;
+        }
+        .codigo {
+          background: #2c2a55;
+          color: #d9d6fa;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main role="main">
+      <img src="/assets/logo.svg" alt="TeVejo" />
+      <div><span class="codigo">Erro no servidor</span></div>
+      <h1>Algo deu errado do nosso lado</h1>
+      <p>Já estamos cuidando disso. Tente de novo em alguns minutos.</p>
+      <a class="botao" href="/">Voltar ao início</a>
+    </main>
+  </body>
+</html>

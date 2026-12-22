@@ -1,0 +1,79 @@
+# Backend Django servido pelo Gunicorn. A imagem (${BACKEND_IMAGE}) é a produzida pelo CI,
+# com tag = hash do commit; o pipeline de CD preenche a variável (envsubst) e aplica.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: tevejo
+  labels: {app.kubernetes.io/name: backend, app.kubernetes.io/part-of: tevejo}
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: backend
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: backend, app.kubernetes.io/part-of: tevejo}
+    spec:
+      # Tenta espalhar as réplicas em nós diferentes (a aplicação deve funcionar assim).
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: backend
+      # Dá ao grupo "app" (gid 1000, dono dos workers do gunicorn) escrita em /app/media.
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: backend
+          image: ${BACKEND_IMAGE}
+          # Configuração do Gunicorn em src/backend_django/gunicorn.conf.py (workers, limites, logs).
+          command: ["gunicorn", "config.wsgi:application", "--config", "gunicorn.conf.py"]
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef: {name: backend-config}
+          env:
+            - name: DJANGO_SECRET_KEY
+              valueFrom:
+                secretKeyRef: {name: tevejo-secrets, key: DJANGO_SECRET_KEY}
+            - name: DJANGO_ADMIN_URL
+              valueFrom:
+                secretKeyRef: {name: tevejo-secrets, key: DJANGO_ADMIN_URL}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: tevejo-secrets, key: POSTGRES_PASSWORD}
+          # Host: localhost, porque o Django recusa o IP do Pod (ALLOWED_HOSTS).
+          readinessProbe:
+            httpGet:
+              path: /api/health/
+              port: http
+              httpHeaders: [{name: Host, value: localhost}]
+            periodSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /api/health/
+              port: http
+              httpHeaders: [{name: Host, value: localhost}]
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 768Mi}
+          volumeMounts:
+            - name: media
+              mountPath: /app/media
+      volumes:
+        # Limitação conhecida: uploads ficam por réplica (emptyDir). Para compartilhar entre
+        # nós seria preciso armazenamento RWX (ex.: Azure Files), fora do escopo desta atividade.
+        - name: media
+          emptyDir: {}

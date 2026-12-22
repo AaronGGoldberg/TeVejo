@@ -1,0 +1,468 @@
+<div
+  class="flex tv-app-viewport h-dvh overflow-hidden tv-padrao"
+  style="background-color: var(--color-tv-bg)"
+>
+  <!-- ===== SIDEBAR DESKTOP ===== -->
+  @if (mostrarShell()) {
+    <aside
+      class="hidden lg:flex flex-col w-64 shrink-0 h-full relative"
+      style="background: var(--color-tv-sidebar); border-right: 1px solid var(--tv-border-blue)"
+      aria-label="Navegação principal"
+    >
+      <div class="tv-faixa-marca absolute inset-x-0 top-0"></div>
+
+      <div class="flex items-center px-6 h-20 shrink-0">
+        <a routerLink="/" class="flex items-center" aria-label="TeVejo, página inicial">
+          <img src="/assets/logo.svg" class="h-11 w-auto" alt="TeVejo" />
+        </a>
+      </div>
+
+      <ng-container *ngTemplateOutlet="sidebarNav"></ng-container>
+    </aside>
+
+    <!-- ===== DRAWER MOBILE ===== -->
+    @if (drawerAberto() && !guiaAtivo()) {
+      <div
+        (click)="fecharDrawer()"
+        class="fixed inset-0 z-40 lg:hidden tv-fade-in"
+        style="background: rgba(18, 18, 20, 0.45)"
+        aria-hidden="true"
+      ></div>
+    }
+
+    <aside
+      id="sidebar-mobile"
+      class="fixed inset-y-0 left-0 z-50 w-72 flex flex-col lg:hidden duration-200 ease-out"
+      [style.background]="'var(--color-tv-sidebar)'"
+      [class.transition-transform]="!guiaAtivo()"
+      [class.translate-x-0]="drawerAberto()"
+      [class.-translate-x-full]="!drawerAberto()"
+      [attr.aria-hidden]="!drawerAberto()"
+      aria-label="Navegação principal"
+    >
+      <div class="tv-faixa-marca absolute inset-x-0 top-0"></div>
+
+      <div class="flex items-center justify-between px-5 h-20 shrink-0">
+        <img src="/assets/logo.svg" class="h-10 w-auto" alt="TeVejo" />
+        <button
+          (click)="fecharDrawer()"
+          class="tv-btn tv-btn-ghost tv-btn-icone"
+          aria-label="Fechar menu"
+        >
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <ng-container *ngTemplateOutlet="sidebarNav"></ng-container>
+    </aside>
+  }
+
+  <!-- ===== ÁREA PRINCIPAL ===== -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+    <!-- HEADER -->
+    @if (mostrarShell()) {
+      <header
+        class="tv-cabecalho relative flex items-center justify-between gap-2 px-2 sm:px-5 lg:px-10 min-h-16 shrink-0"
+        style="
+          background: var(--tv-header-bg);
+          backdrop-filter: blur(10px);
+          border-bottom: 1px solid var(--tv-border-blue);
+        "
+      >
+        <div class="tv-faixa-marca absolute inset-x-0 top-0 lg:hidden"></div>
+
+        <div class="flex items-center gap-3 min-w-0">
+          <button
+            (click)="alternarDrawer()"
+            [attr.aria-expanded]="drawerAberto()"
+            aria-controls="sidebar-mobile"
+            aria-label="Abrir menu"
+            class="lg:hidden tv-btn tv-btn-ghost tv-btn-icone"
+          >
+            <i class="fas fa-bars text-base" aria-hidden="true"></i>
+          </button>
+          <a routerLink="/" class="lg:hidden" aria-label="TeVejo, página inicial">
+            <img src="/assets/logo.svg" class="h-8 w-auto" alt="TeVejo" />
+          </a>
+          <div class="hidden lg:block min-w-0">
+            <ng-container [ngTemplateOutlet]="saudacao"></ng-container>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-1 sm:gap-2">
+          <button
+            type="button"
+            data-guia="tema"
+            (click)="tema.alternar()"
+            class="tv-btn tv-btn-ghost tv-btn-sm"
+            [attr.aria-pressed]="tema.ehEscuro()"
+            [attr.aria-label]="tema.ehEscuro() ? 'Ativar tema claro' : 'Ativar tema escuro'"
+            [title]="tema.ehEscuro() ? 'Ativar tema claro' : 'Ativar tema escuro'"
+          >
+            <i
+              class="fas text-base"
+              [class.fa-sun]="tema.ehEscuro()"
+              [class.fa-moon]="!tema.ehEscuro()"
+              aria-hidden="true"
+            ></i>
+            <span class="hidden md:inline">{{ tema.ehEscuro() ? 'Claro' : 'Escuro' }}</span>
+          </button>
+          <a
+            routerLink="/acessibilidade"
+            class="tv-btn tv-btn-ghost tv-btn-sm tv-atalho-acessibilidade"
+            aria-label="Acessibilidade"
+            data-guia="acessibilidade"
+            routerLinkActive="ativo"
+            ariaCurrentWhenActive="page"
+          >
+            <i class="fas fa-universal-access text-base" aria-hidden="true"></i>
+            <span class="hidden md:inline">Acessibilidade</span>
+          </a>
+          @if (username()) {
+            <a
+              routerLink="/perfil"
+              class="flex items-center gap-2 rounded-full p-0.5 pr-3 transition-colors hover:bg-[var(--color-tv-sidebar-accent)]"
+              aria-label="Meu perfil"
+            >
+              <span
+                class="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center"
+                style="
+                  box-shadow:
+                    0 0 0 2px var(--color-tv-card),
+                    0 0 0 4px rgba(99, 90, 224, 0.25);
+                "
+              >
+                @if (fotos.usar(perfil()?.foto); as foto) {
+                  <img
+                    [src]="foto"
+                    (error)="fotos.marcarFalha(foto)"
+                    alt=""
+                    class="w-full h-full object-cover"
+                  />
+                } @else {
+                  <span
+                    class="tv-avatar w-full h-full text-xs"
+                    [ngClass]="perfil()?.nome || username() | tomDaMarca"
+                  >
+                    {{ perfil()?.nome || username() | iniciais }}
+                  </span>
+                }
+              </span>
+              <span class="hidden sm:inline text-sm font-semibold max-w-[14ch] truncate">
+                {{ primeiroNome(perfil()?.nome || username()) }}
+              </span>
+            </a>
+          } @else {
+            <a routerLink="/login" class="tv-btn tv-btn-ghost tv-btn-sm" data-guia="acesso-conta"
+              >Entrar</a
+            >
+            <a routerLink="/cadastro" class="tv-btn tv-btn-primary tv-btn-sm">Criar conta</a>
+          }
+        </div>
+      </header>
+      <div class="lg:hidden px-3 sm:px-5 py-2" style="background: var(--tv-header-bg)">
+        <ng-container [ngTemplateOutlet]="saudacao"></ng-container>
+      </div>
+    }
+    @if (!mostrarShell()) {
+      <div class="flex justify-end gap-2 px-4 py-1">
+        <button
+          type="button"
+          (click)="tema.alternar()"
+          class="tv-btn tv-btn-ghost tv-btn-sm"
+          [attr.aria-pressed]="tema.ehEscuro()"
+          [attr.aria-label]="tema.ehEscuro() ? 'Ativar tema claro' : 'Ativar tema escuro'"
+        >
+          <i
+            class="fas"
+            [class.fa-sun]="tema.ehEscuro()"
+            [class.fa-moon]="!tema.ehEscuro()"
+            aria-hidden="true"
+          ></i>
+          {{ tema.ehEscuro() ? 'Claro' : 'Escuro' }}
+        </button>
+        <a routerLink="/acessibilidade" class="tv-btn tv-btn-ghost tv-btn-sm">
+          <i class="fas fa-universal-access" aria-hidden="true"></i>
+          Acessibilidade
+        </a>
+      </div>
+    }
+
+    <!-- CONTEÚDO -->
+    <main
+      class="flex-1 min-h-0 overflow-y-auto overscroll-contain tv-fade-in"
+      id="main-content"
+      [class.px-5]="mostrarShell()"
+      [class.lg:px-10]="mostrarShell()"
+      [class.py-8]="mostrarShell()"
+      [class.lg:py-10]="mostrarShell()"
+    >
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+
+@if (leitura.ativada()) {
+  <aside class="tv-leitura-flutuante tv-card p-2" aria-label="Leitura em voz alta">
+    <div class="flex flex-wrap items-center gap-1">
+      <button
+        type="button"
+        class="tv-btn tv-btn-primary tv-btn-sm"
+        (mousedown)="$event.preventDefault()"
+        (click)="leitura.lendo() ? leitura.parar() : leitura.lerSelecao()"
+      >
+        <i
+          class="fas"
+          [class.fa-stop]="leitura.lendo()"
+          [class.fa-volume-high]="!leitura.lendo()"
+          aria-hidden="true"
+        ></i>
+        {{ leitura.lendo() ? 'Parar leitura' : 'Ler trecho' }}
+      </button>
+      <button
+        type="button"
+        class="tv-btn tv-btn-ghost tv-btn-sm"
+        aria-label="Fechar leitura em voz alta"
+        (click)="leitura.alternar()"
+      >
+        <i class="fas fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <p class="text-sm" role="status">{{ leitura.aviso() }}</p>
+  </aside>
+}
+
+@if (libras.ativo()) {
+  <app-vlibras></app-vlibras>
+}
+
+<!-- Guia condutor (CDU026) e ajuda (CDU027) -->
+@if (mostrarShell()) {
+  <app-botao-ajuda></app-botao-ajuda>
+  <app-convite-guia></app-convite-guia>
+}
+<app-guia-tour></app-guia-tour>
+
+<ng-template #saudacao>
+  <div class="flex min-w-0 items-center gap-2.5">
+    <img src="/assets/girassol.svg" width="26" height="26" alt="" class="shrink-0" />
+    <div class="min-w-0 leading-tight">
+      @if (username(); as usuario) {
+        <p class="text-sm font-bold truncate" style="color: var(--color-tv-foreground)">
+          Olá, {{ primeiroNome(perfil()?.nome || usuario) }}!
+        </p>
+        <p class="text-xs" style="color: var(--color-tv-muted-fg)">Que bom ter você por aqui.</p>
+      } @else {
+        <p class="text-sm font-bold" style="color: var(--color-tv-foreground)">
+          Que bom ter você por aqui!
+        </p>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<!-- ===== NAV (template compartilhado entre sidebar desktop e drawer) ===== -->
+<ng-template #sidebarNav>
+  <nav class="tv-menu flex-1 overflow-y-auto" aria-label="Menu principal">
+    <div class="tv-menu-grupo">
+      <p class="tv-menu-titulo">Explorar</p>
+      <a
+        routerLink="/"
+        routerLinkActive="active-sidebar"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="sidebar-item"
+      >
+        <span class="sidebar-icon" style="color: #f2b705"
+          ><i class="fas fa-house" aria-hidden="true"></i
+        ></span>
+        <span>Início</span>
+      </a>
+      <a
+        routerLink="/discussoes"
+        routerLinkActive="active-sidebar"
+        class="sidebar-item"
+        data-guia="menu-discussoes"
+      >
+        <span class="sidebar-icon" style="color: #1fb8a3"
+          ><i class="fas fa-comments" aria-hidden="true"></i
+        ></span>
+        <span>Discussões públicas</span>
+      </a>
+      <a
+        routerLink="/sobre-nos"
+        routerLinkActive="active-sidebar"
+        class="sidebar-item"
+        data-guia="menu-sobre-nos"
+      >
+        <span class="sidebar-icon" style="color: #8a5bbd">
+          <i class="fas fa-address-card" aria-hidden="true"></i>
+        </span>
+        <span>Sobre nós</span>
+      </a>
+    </div>
+    <div class="tv-menu-grupo">
+      <p class="tv-menu-titulo">Descobrir</p>
+      <a
+        routerLink="/conteudo-educacional"
+        routerLinkActive="active-sidebar"
+        class="sidebar-item"
+        data-guia="menu-conteudos"
+      >
+        <span class="sidebar-icon" style="color: #22a6bf"
+          ><i class="fas fa-book-open" aria-hidden="true"></i
+        ></span>
+        <span>Conteúdos</span>
+      </a>
+      <a
+        routerLink="/comunidades"
+        routerLinkActive="active-sidebar"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="sidebar-item"
+        data-guia="menu-comunidades"
+      >
+        <span class="sidebar-icon" style="color: #3d8bd6"
+          ><i class="fas fa-users" aria-hidden="true"></i
+        ></span>
+        <span>Comunidades</span>
+      </a>
+      @if (isAdmin()) {
+        <a routerLink="/pessoas" routerLinkActive="active-sidebar" class="sidebar-item">
+          <span class="sidebar-icon"><i class="fas fa-address-book" aria-hidden="true"></i></span>
+          <span>Pessoas</span>
+        </a>
+      }
+      <a
+        routerLink="/encontros"
+        routerLinkActive="active-sidebar"
+        class="sidebar-item"
+        data-guia="menu-encontros"
+      >
+        <span class="sidebar-icon" style="color: #5979e1"
+          ><i class="far fa-calendar" aria-hidden="true"></i
+        ></span>
+        <span>Encontros</span>
+      </a>
+    </div>
+    <div class="tv-menu-grupo">
+      <p class="tv-menu-titulo">Apoio</p>
+      <a routerLink="/mapa-servicos" routerLinkActive="active-sidebar" class="sidebar-item">
+        <span class="sidebar-icon" style="color: #1f8a6e"
+          ><i class="fas fa-map-location-dot" aria-hidden="true"></i
+        ></span>
+        <span>Mapa de serviços</span>
+      </a>
+      <a routerLink="/ajuda" routerLinkActive="active-sidebar" class="sidebar-item">
+        <span class="sidebar-icon" style="color: #635ae0"
+          ><i class="far fa-circle-question" aria-hidden="true"></i
+        ></span>
+        <span>Ajuda e dúvidas</span>
+      </a>
+    </div>
+
+    @if (isConvivente() || (username() && minhasComunidades().length > 0)) {
+      <div class="tv-menu-grupo">
+        <p class="tv-menu-titulo">Participar</p>
+        @if (isConvivente()) {
+          <a routerLink="/criar-comunidade" routerLinkActive="active-sidebar" class="sidebar-item">
+            <span class="sidebar-icon" style="color: #635ae0"
+              ><i class="fas fa-circle-plus" aria-hidden="true"></i
+            ></span>
+            <span>Criar comunidade</span>
+          </a>
+        }
+        @if (username() && minhasComunidades().length > 0) {
+          <details class="tv-menu-comunidades">
+            <summary class="sidebar-item tv-menu-resumo" data-guia="minhas-comunidades">
+              <span class="sidebar-icon"><i class="fas fa-bookmark" aria-hidden="true"></i></span>
+              <span class="tv-menu-resumo-texto">Minhas comunidades</span>
+              <i class="fas fa-chevron-down tv-menu-seta" aria-hidden="true"></i>
+            </summary>
+            @if (podeModerar()) {
+              <a routerLink="/moderacao" routerLinkActive="active-sidebar" class="sidebar-item">
+                <span class="sidebar-icon" style="color: #635ae0"
+                  ><i class="fas fa-shield" aria-hidden="true"></i
+                ></span>
+                <span>Moderação</span>
+              </a>
+            }
+            @for (c of minhasComunidades(); track c.id) {
+              <a
+                [routerLink]="['/comunidades', c.id]"
+                routerLinkActive="active-sidebar"
+                [title]="c.nome"
+                class="sidebar-item"
+              >
+                <span class="sidebar-icon">
+                  <span class="tv-bolinha" [style.background]="c.nome | corDaMarca"></span>
+                </span>
+                <span class="truncate">{{ c.nome }}</span>
+              </a>
+            }
+          </details>
+        }
+      </div>
+    }
+  </nav>
+
+  <!-- Rodapé: usuário logado ou convite -->
+  <div class="p-3 shrink-0" style="border-top: 1px solid var(--tv-border-blue)">
+    @if (username()) {
+      <div
+        class="flex items-center gap-3 p-2 rounded-2xl"
+        style="background: var(--color-tv-secondary)"
+        data-guia="usuario"
+      >
+        <a
+          routerLink="/perfil"
+          class="flex items-center gap-3 min-w-0 flex-1"
+          aria-label="Meu perfil"
+        >
+          <span
+            class="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center shrink-0"
+          >
+            @if (fotos.usar(perfil()?.foto); as foto) {
+              <img
+                [src]="foto"
+                (error)="fotos.marcarFalha(foto)"
+                alt=""
+                class="w-full h-full object-cover"
+              />
+            } @else {
+              <span
+                class="tv-avatar w-full h-full text-sm"
+                [ngClass]="perfil()?.nome || username() | tomDaMarca"
+              >
+                {{ perfil()?.nome || username() | iniciais }}
+              </span>
+            }
+          </span>
+          <span class="min-w-0">
+            <span class="block text-sm font-semibold truncate">{{
+              perfil()?.nome || username()
+            }}</span>
+            <span class="block text-xs" style="color: var(--color-tv-muted-fg)">
+              {{ isCurador() ? 'Curador(a)' : isAdmin() ? 'Administrador(a)' : 'Convivente' }}
+            </span>
+          </span>
+        </a>
+        <button
+          (click)="logout()"
+          class="tv-btn tv-btn-ghost tv-btn-icone"
+          title="Sair"
+          aria-label="Sair"
+        >
+          <i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>
+        </button>
+      </div>
+    } @else {
+      <div
+        class="p-4 rounded-2xl text-center space-y-3"
+        style="background: var(--tv-gradiente-suave)"
+      >
+        <img src="/assets/girassol.svg" alt="" class="w-10 mx-auto" aria-hidden="true" />
+        <p class="text-sm leading-snug">Entre para participar das comunidades e encontros.</p>
+        <a routerLink="/cadastro" class="tv-btn tv-btn-primary tv-btn-sm w-full">Criar conta</a>
+      </div>
+    }
+  </div>
+</ng-template>

@@ -1,0 +1,59 @@
+# Frontend: nginx servindo o Angular e fazendo proxy reverso de /api para o backend.
+# A imagem (${FRONTEND_IMAGE}) é a produzida pelo CI, com tag = hash do commit.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: tevejo
+  labels: {app.kubernetes.io/name: frontend, app.kubernetes.io/part-of: tevejo}
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: frontend
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: frontend, app.kubernetes.io/part-of: tevejo}
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: frontend
+      containers:
+        - name: frontend
+          image: ${FRONTEND_IMAGE}
+          ports:
+            - name: http
+              containerPort: 80
+          env:
+            # Nome DNS completo do Service do backend. O "resolver" do nginx não usa o
+            # search path do cluster, então o nome curto "backend" não resolveria.
+            - name: BACKEND_HOST
+              value: backend.tevejo.svc.cluster.local:8000
+            - name: BACKEND_SERVER_NAME   # cabeçalho Host enviado ao Django (está no ALLOWED_HOSTS)
+              value: backend
+            - name: LOGIN_RATE
+              value: "60"
+            - name: REAL_IP_HEADER
+              value: X-Forwarded-For
+            - name: DJANGO_ADMIN_URL
+              valueFrom:
+                secretKeyRef: {name: tevejo-secrets, key: DJANGO_ADMIN_URL}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}

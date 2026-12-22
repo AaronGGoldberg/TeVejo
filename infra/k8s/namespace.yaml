@@ -1,0 +1,7 @@
+# Namespace que agrupa todos os recursos do TeVejo (frontend, backend e banco).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tevejo
+  labels:
+    app.kubernetes.io/part-of: tevejo

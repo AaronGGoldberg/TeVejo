@@ -1,0 +1,202 @@
+name: CD - Azure App Service
+
+# Pipeline de entrega (Tarefa 5). Disparo: enviar uma tag semântica
+#
+#   git tag v1.0.0 && git push origin v1.0.0
+#
+# Estágio 1: build das imagens -> stack completa no runner -> teste ponta a
+#            ponta (Playwright) -> push no Docker Hub com a tag (nunca "latest").
+# Estágio 2: envia o compose da versão ao Azure App Service, confere a saúde e
+#            roda o Playwright na URL pública. Só roda se AZURE_WEBAPP_NAME existir.
+#
+# Para reimplantar (ou voltar) uma versão já publicada: Actions > este workflow
+# > Run workflow, informando a tag.
+#
+# Settings > Secrets and variables > Actions
+#   Secrets:   DOCKERHUB_USERNAME, DOCKERHUB_TOKEN   (registro de imagens)
+#              AZURE_CREDENTIALS                     (acesso ao Azure, ver infra/azure/README.md)
+#              DJANGO_SECRET_KEY, POSTGRES_PASSWORD  (variáveis sensíveis da aplicação)
+#   Variables: AZURE_WEBAPP_NAME, AZURE_RESOURCE_GROUP
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag já publicada no Docker Hub para implantar (ex.: v1.0.0)'
+        required: true
+
+concurrency:
+  group: cd-producao
+  cancel-in-progress: false
+
+env:
+  DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+  TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+jobs:
+  build-teste-publicacao:
+    name: Build, E2E e push
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validar tag semântica
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Tag inválida: $TAG (use vX.Y.Z)"; exit 1; }
+
+      - name: Build das imagens (backend e frontend)
+        run: docker compose build
+
+      - name: Subir a stack (db + backend + frontend) e aguardar healthchecks
+        run: docker compose up -d --wait --wait-timeout 180
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: testes/e2e/package-lock.json
+
+      - name: Instalar Playwright
+        working-directory: testes/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Teste ponta a ponta (containers no runner)
+        working-directory: testes/e2e
+        env:
+          BASE_URL: http://localhost
+          CI: 'true'
+        run: npm test
+
+      - name: Logs dos containers (em caso de falha)
+        if: failure()
+        run: docker compose ps -a && docker compose logs --no-color
+
+      - name: Relatório do Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-local-${{ env.TAG }}
+          path: testes/e2e/playwright-report
+          retention-days: 14
+
+      - name: Login no Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push das imagens com tag semântica
+        run: |
+          docker compose push backend frontend
+          echo "Publicado: \`$DOCKERHUB_USERNAME/tevejo-backend:$TAG\` e \`$DOCKERHUB_USERNAME/tevejo-frontend:$TAG\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Derrubar a stack
+        if: always()
+        run: docker compose down -v
+
+      - name: Aviso se o Azure ainda não foi configurado
+        if: vars.AZURE_WEBAPP_NAME == ''
+        run: |
+          echo "### Deploy no Azure pulado" >> "$GITHUB_STEP_SUMMARY"
+          echo "A variável AZURE_WEBAPP_NAME não existe. Depois de configurar o Azure (infra/azure/README.md), rode este workflow manualmente com a tag $TAG." >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------------------
+  # Estágio 2: implantação no Azure App Service (modo Docker Compose)
+  # Só roda quando a variável AZURE_WEBAPP_NAME existe no repositório.
+  # ---------------------------------------------------------------------------
+  deploy-azure:
+    name: Deploy no Azure App Service
+    needs: build-teste-publicacao
+    if: >-
+      always() && vars.AZURE_WEBAPP_NAME != '' &&
+      (needs.build-teste-publicacao.result == 'success' || needs.build-teste-publicacao.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: producao
+      url: https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net
+    env:
+      APP: ${{ vars.AZURE_WEBAPP_NAME }}
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      URL: https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validar tag semântica
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Tag inválida: $TAG (use vX.Y.Z)"; exit 1; }
+
+      - name: Gerar o compose da versão ${{ env.TAG }}
+        run: |
+          sed -e "s|__DOCKERHUB_USERNAME__|$DOCKERHUB_USERNAME|g" -e "s|__TAG__|$TAG|g" infra/azure/docker-compose.azure.yml > compose-release.yml
+          if grep -q '__[A-Z_]*__' compose-release.yml; then echo "Marcador sem valor no compose"; exit 1; fi
+          cat compose-release.yml
+
+      - name: Login no Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Configurações do aplicativo (variáveis de ambiente dos containers)
+        env:
+          DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          az webapp config appsettings set -g "$RG" -n "$APP" --output none --settings             DJANGO_DEBUG=False             DJANGO_SECRET_KEY="$DJANGO_SECRET_KEY"             DJANGO_ALLOWED_HOSTS="$APP.azurewebsites.net,localhost,127.0.0.1,backend"             DJANGO_CSRF_TRUSTED_ORIGINS="$URL"             POSTGRES_DB=tevejo             POSTGRES_USER=tevejo             POSTGRES_PASSWORD="$POSTGRES_PASSWORD"             WEBSITES_PORT=80             WEBSITES_CONTAINER_START_TIME_LIMIT=900
+
+      - name: Enviar o compose ao App Service
+        run: |
+          az webapp config container set -g "$RG" -n "$APP" --output none             --multicontainer-config-type compose             --multicontainer-config-file compose-release.yml
+
+      - name: Conferir a saúde pela URL pública (espera a versão nova)
+        run: |
+          # A 1ª subida baixa as 3 imagens e cria o banco: pode levar vários minutos.
+          for i in $(seq 1 60); do
+            resp=$(curl -s --max-time 20 "$URL/api/health/" || true)
+            versao=$(echo "$resp" | jq -r '.versao // empty' 2>/dev/null || true)
+            banco=$(echo "$resp" | jq -r '.banco // empty' 2>/dev/null || true)
+            echo "tentativa $i: versao=${versao:-?} banco=${banco:-?}"
+            if [ "$versao" = "$TAG" ] && [ "$banco" = "ok" ]; then exit 0; fi
+            sleep 15
+          done
+          echo "A aplicação não respondeu com a versão $TAG em 15 min. Veja o Fluxo de log do App Service."
+          exit 1
+
+      - name: Logs do App Service (em caso de falha)
+        if: failure()
+        run: timeout 60 az webapp log tail -g "$RG" -n "$APP" || true
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: testes/e2e/package-lock.json
+
+      - name: Teste ponta a ponta (Playwright) na URL pública
+        working-directory: testes/e2e
+        env:
+          BASE_URL: ${{ env.URL }}
+          CI: 'true'
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
+
+      - name: Relatório do Playwright (produção)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-producao-${{ env.TAG }}
+          path: testes/e2e/playwright-report
+          retention-days: 14
+
+      - name: Resumo
+        run: echo "### Implantado $TAG em $URL" >> "$GITHUB_STEP_SUMMARY"

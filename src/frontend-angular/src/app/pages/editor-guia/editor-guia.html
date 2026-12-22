@@ -1,0 +1,588 @@
+<div class="max-w-6xl mx-auto space-y-6">
+  <a
+    routerLink="/conteudo-educacional"
+    [queryParams]="{ aba: 'guias' }"
+    class="tv-btn tv-btn-ghost tv-btn-sm -ml-2"
+  >
+    <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i> Guias e Rotinas Visuais
+  </a>
+
+  <div class="space-y-1">
+    <h1 class="tv-page-title">{{ id() ? 'Editar guia' : 'Novo guia visual' }}</h1>
+    <p class="tv-page-subtitle pt-1">
+      Uma ação por cartão, frases curtas e uma ilustração que mostre o que fazer.
+    </p>
+  </div>
+
+  @if (carregando()) {
+    <div class="tv-loading-row">
+      <span class="tv-dot-loader" aria-hidden="true"><span></span><span></span><span></span></span>
+      Carregando guia…
+    </div>
+  }
+
+  <form
+    (submit)="$event.preventDefault(); salvar()"
+    class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6"
+    novalidate
+  >
+    <div class="space-y-6 min-w-0">
+      <!-- Caminho e foco -->
+      <fieldset class="tv-card p-6 space-y-4">
+        <legend class="tv-section-title px-1">
+          Para que serve o guia? <span class="tv-required">*</span>
+        </legend>
+        <div class="grid gap-3 sm:grid-cols-3">
+          @for (c of caminhos; track c.valor) {
+            <label class="tv-guias-caminho" [class.tv-guias-caminho-ativo]="caminho() === c.valor">
+              <input
+                type="radio"
+                name="caminho"
+                class="sr-only"
+                [value]="c.valor"
+                [checked]="caminho() === c.valor"
+                (change)="escolherCaminho(c.valor)"
+              />
+              <i class="fas {{ c.icone }}" aria-hidden="true"></i>
+              <span>{{ c.rotulo }}</span>
+            </label>
+          }
+        </div>
+
+        @if (caminho() === 'aconteceu') {
+          <div class="space-y-2" role="radiogroup" aria-labelledby="eg-foco-rotulo">
+            <p id="eg-foco-rotulo" class="tv-label">
+              O que está em jogo? <span class="tv-required">*</span>
+            </p>
+            <p class="text-xs" style="color: var(--color-tv-muted-fg)">
+              Essa diferença muda completamente o passo a passo.
+            </p>
+            @for (f of focos; track f.valor) {
+              <label class="tv-guia-opcao" [class.tv-guia-opcao-ativa]="foco() === f.valor">
+                <input
+                  type="radio"
+                  name="foco"
+                  [value]="f.valor"
+                  [checked]="foco() === f.valor"
+                  (change)="foco.set(f.valor)"
+                />
+                <span
+                  ><strong>{{ f.rotulo }}.</strong> {{ f.explicacao }}</span
+                >
+              </label>
+            }
+          </div>
+        }
+      </fieldset>
+
+      <!-- Dados do guia -->
+      <div class="tv-card p-6 space-y-5">
+        <div>
+          <label class="tv-label" for="eg-titulo">Título <span class="tv-required">*</span></label>
+          <input
+            id="eg-titulo"
+            type="text"
+            [(ngModel)]="titulo"
+            name="titulo"
+            [attr.maxlength]="limites.guiaTitulo"
+            class="tv-input"
+            placeholder="Ex.: Andar de ônibus"
+          />
+          <span class="tv-contador">{{ titulo.length }}/{{ limites.guiaTitulo }}</span>
+        </div>
+        <div>
+          <label class="tv-label" for="eg-resumo">Resumo <span class="tv-required">*</span></label>
+          <textarea
+            id="eg-resumo"
+            rows="2"
+            [(ngModel)]="resumo"
+            name="resumo"
+            [attr.maxlength]="limites.guiaResumo"
+            class="tv-input"
+            placeholder="Em uma ou duas frases, para que serve este guia."
+          ></textarea>
+          <span class="tv-contador">{{ resumo.length }}/{{ limites.guiaResumo }}</span>
+        </div>
+        <div>
+          <label class="tv-label" for="eg-frases">Como as pessoas descrevem essa situação</label>
+          <textarea
+            id="eg-frases"
+            rows="3"
+            [(ngModel)]="frasesBusca"
+            name="frases"
+            [attr.maxlength]="limites.guiaFrasesBusca"
+            class="tv-input"
+            placeholder="Uma por linha. Ex.: meu filho começou a pular no ônibus"
+          ></textarea>
+          <span class="tv-contador">{{ frasesBusca.length }}/{{ limites.guiaFrasesBusca }}</span>
+          <p class="text-xs" style="color: var(--color-tv-muted-fg)">
+            É com essas frases que a busca do “Aconteceu agora” encontra o guia.
+          </p>
+        </div>
+        <label class="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            class="mt-1"
+            [checked]="envolveSaudeSeguranca()"
+            (change)="envolveSaudeSeguranca.set($any($event.target).checked)"
+          />
+          <span
+            >Este guia envolve saúde ou segurança (precisa de revisão profissional para ser
+            publicado).</span
+          >
+        </label>
+      </div>
+
+      <!-- Cartões -->
+      <section class="space-y-4" aria-labelledby="eg-cartoes">
+        <h2 id="eg-cartoes" class="tv-section-title">
+          Cartões
+          <span class="text-sm font-normal" style="color: var(--color-tv-muted-fg)"
+            >({{ passos().length }}/{{ limites.guiaMaxPassos }})</span
+          >
+        </h2>
+
+        @for (
+          passo of passos();
+          track $index;
+          let i = $index;
+          let primeiro = $first;
+          let ultimo = $last
+        ) {
+          <fieldset class="tv-card p-5 space-y-4">
+            <legend class="sr-only">Cartão {{ i + 1 }}</legend>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="tv-badge tv-badge-category">Cartão {{ i + 1 }}</span>
+              <div class="ml-auto flex gap-1">
+                <button
+                  type="button"
+                  class="tv-btn tv-btn-ghost tv-btn-icone"
+                  [id]="'passo-' + i + '-mover-cima'"
+                  [disabled]="primeiro"
+                  (click)="moverPasso(i, -1)"
+                  [attr.aria-label]="'Subir o cartão ' + (i + 1)"
+                >
+                  <i class="fas fa-arrow-up" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  class="tv-btn tv-btn-ghost tv-btn-icone"
+                  [id]="'passo-' + i + '-mover-baixo'"
+                  [disabled]="ultimo"
+                  (click)="moverPasso(i, 1)"
+                  [attr.aria-label]="'Descer o cartão ' + (i + 1)"
+                >
+                  <i class="fas fa-arrow-down" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  class="tv-btn tv-btn-ghost tv-btn-icone"
+                  (click)="previa.set(previa() === i ? null : i)"
+                  [attr.aria-pressed]="previa() === i"
+                  [attr.aria-label]="'Prévia do cartão ' + (i + 1)"
+                >
+                  <i class="fas fa-eye" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  class="tv-btn tv-btn-ghost tv-btn-icone"
+                  (click)="removerPasso(i)"
+                  [disabled]="passos().length === 1"
+                  [attr.aria-label]="'Remover o cartão ' + (i + 1)"
+                >
+                  <i class="fas fa-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-[160px_minmax(0,1fr)]">
+              <div class="space-y-2">
+                <button
+                  type="button"
+                  class="tv-guia-miniatura"
+                  (click)="alternarSeletor(i)"
+                  [attr.aria-expanded]="seletorAberto() === i"
+                  [attr.aria-controls]="'seletor-' + i"
+                >
+                  @if (passo.ilustracao) {
+                    <img
+                      [src]="caminhoDaIlustracao(passo.ilustracao)"
+                      alt=""
+                      width="800"
+                      height="600"
+                    />
+                  } @else {
+                    <span><i class="fas fa-image" aria-hidden="true"></i> Escolher ilustração</span>
+                  }
+                  <span class="sr-only">{{
+                    passo.ilustracao
+                      ? 'Trocar a ilustração do cartão ' + (i + 1)
+                      : 'Escolher a ilustração do cartão ' + (i + 1)
+                  }}</span>
+                </button>
+              </div>
+              <div class="space-y-3 min-w-0">
+                <div>
+                  <label class="tv-label" [for]="'eg-tipo-' + i">Tipo</label>
+                  <select
+                    [id]="'eg-tipo-' + i"
+                    class="tv-input"
+                    [value]="passo.tipo"
+                    (change)="atualizarPasso(i, { tipo: $any($event.target).value })"
+                  >
+                    @for (t of tiposPasso; track t.valor) {
+                      <option [value]="t.valor" [selected]="passo.tipo === t.valor">
+                        {{ t.rotulo }}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <div>
+                  <label class="tv-label" [for]="'eg-ptitulo-' + i"
+                    >Título curto <span class="tv-required">*</span></label
+                  >
+                  <input
+                    [id]="'eg-ptitulo-' + i"
+                    type="text"
+                    class="tv-input"
+                    [attr.maxlength]="limites.passoTitulo"
+                    [value]="passo.titulo"
+                    (input)="atualizarPasso(i, { titulo: $any($event.target).value })"
+                    placeholder="Ex.: Segure na barra"
+                  />
+                  <span class="tv-contador"
+                    >{{ passo.titulo.length }}/{{ limites.passoTitulo }}</span
+                  >
+                </div>
+                <div>
+                  <label class="tv-label" [for]="'eg-ptexto-' + i"
+                    >O que fazer <span class="tv-required">*</span></label
+                  >
+                  <textarea
+                    [id]="'eg-ptexto-' + i"
+                    rows="2"
+                    class="tv-input"
+                    [attr.maxlength]="limites.passoTexto"
+                    [value]="passo.texto"
+                    (input)="atualizarPasso(i, { texto: $any($event.target).value })"
+                    placeholder="Uma ação, em frase curta."
+                  ></textarea>
+                  <span class="tv-contador">{{ passo.texto.length }}/{{ limites.passoTexto }}</span>
+                </div>
+              </div>
+            </div>
+
+            @if (seletorAberto() === i) {
+              <div
+                [id]="'seletor-' + i"
+                class="tv-guia-seletor"
+                role="radiogroup"
+                [attr.aria-label]="'Ilustração do cartão ' + (i + 1)"
+              >
+                @for (ilu of ilustracoes; track ilu.chave) {
+                  <label
+                    class="tv-guia-seletor-item"
+                    [class.tv-guia-seletor-ativo]="passo.ilustracao === ilu.chave"
+                  >
+                    <input
+                      type="radio"
+                      class="sr-only"
+                      [name]="'ilustracao-' + i"
+                      [value]="ilu.chave"
+                      [checked]="passo.ilustracao === ilu.chave"
+                      (change)="escolherIlustracao(i, ilu.chave)"
+                    />
+                    <img
+                      [src]="caminhoDaIlustracao(ilu.chave)"
+                      alt=""
+                      width="800"
+                      height="600"
+                      loading="lazy"
+                    />
+                    <span>{{ ilu.nome }}</span>
+                  </label>
+                }
+              </div>
+            }
+
+            @if (previa() === i && passo.ilustracao && passo.titulo) {
+              <app-cartao-guia [passo]="passo" [numero]="i + 1" [total]="passos().length" />
+            }
+          </fieldset>
+        }
+
+        <button
+          type="button"
+          class="tv-btn tv-btn-secondary"
+          (click)="adicionarPasso()"
+          [disabled]="passos().length >= limites.guiaMaxPassos"
+        >
+          <i class="fas fa-plus" aria-hidden="true"></i> Adicionar cartão
+        </button>
+      </section>
+
+      <!-- Fontes e revisão -->
+      <section class="tv-card p-6 space-y-5" aria-labelledby="eg-fontes">
+        <h2 id="eg-fontes" class="tv-section-title">Fontes e revisão</h2>
+
+        <div>
+          <label class="tv-label" for="eg-para-quem"
+            >A quem se aplica e onde precisa de adaptação</label
+          >
+          <textarea
+            id="eg-para-quem"
+            rows="3"
+            [(ngModel)]="paraQuem"
+            name="paraQuem"
+            [attr.maxlength]="limites.guiaParaQuem"
+            class="tv-input"
+          ></textarea>
+          <span class="tv-contador">{{ paraQuem.length }}/{{ limites.guiaParaQuem }}</span>
+        </div>
+
+        @for (fonte of fontes(); track $index; let i = $index) {
+          <fieldset class="tv-guia-fonte-editor space-y-3">
+            <legend class="text-sm font-semibold">Fonte {{ i + 1 }}</legend>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label class="tv-label" [for]="'eg-ftitulo-' + i">Título</label>
+                <input
+                  [id]="'eg-ftitulo-' + i"
+                  class="tv-input"
+                  [attr.maxlength]="limites.fonteTitulo"
+                  [value]="fonte.titulo"
+                  (input)="atualizarFonte(i, { titulo: $any($event.target).value })"
+                />
+              </div>
+              <div>
+                <label class="tv-label" [for]="'eg-forg-' + i">Organização</label>
+                <input
+                  [id]="'eg-forg-' + i"
+                  class="tv-input"
+                  [attr.maxlength]="limites.fonteOrganizacao"
+                  [value]="fonte.organizacao"
+                  (input)="atualizarFonte(i, { organizacao: $any($event.target).value })"
+                />
+              </div>
+              <div>
+                <label class="tv-label" [for]="'eg-furl-' + i">Link</label>
+                <input
+                  [id]="'eg-furl-' + i"
+                  type="url"
+                  class="tv-input"
+                  [value]="fonte.url"
+                  placeholder="https://"
+                  (input)="atualizarFonte(i, { url: $any($event.target).value })"
+                />
+              </div>
+              <div>
+                <label class="tv-label" [for]="'eg-ftipo-' + i">Tipo</label>
+                <select
+                  [id]="'eg-ftipo-' + i"
+                  class="tv-input"
+                  (change)="atualizarFonte(i, { tipo: $any($event.target).value })"
+                >
+                  @for (t of tiposFonte; track t.valor) {
+                    <option [value]="t.valor" [selected]="fonte.tipo === t.valor">
+                      {{ t.rotulo }}
+                    </option>
+                  }
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="tv-label" [for]="'eg-fsustenta-' + i"
+                >O que esta fonte sustenta no guia</label
+              >
+              <input
+                [id]="'eg-fsustenta-' + i"
+                class="tv-input"
+                [attr.maxlength]="limites.fonteOQueSustenta"
+                [value]="fonte.o_que_sustenta"
+                (input)="atualizarFonte(i, { o_que_sustenta: $any($event.target).value })"
+              />
+            </div>
+            <button type="button" class="tv-btn tv-btn-ghost tv-btn-sm" (click)="removerFonte(i)">
+              <i class="fas fa-trash" aria-hidden="true"></i> Remover fonte
+            </button>
+          </fieldset>
+        }
+        <button
+          type="button"
+          class="tv-btn tv-btn-secondary tv-btn-sm"
+          (click)="adicionarFonte()"
+          [disabled]="fontes().length >= limites.guiaMaxFontes"
+        >
+          <i class="fas fa-plus" aria-hidden="true"></i> Adicionar fonte
+        </button>
+
+        <div>
+          <label class="tv-label" for="eg-divergencias">Quando as fontes discordam</label>
+          <textarea
+            id="eg-divergencias"
+            rows="3"
+            [(ngModel)]="divergencias"
+            name="divergencias"
+            [attr.maxlength]="limites.guiaDivergencias"
+            class="tv-input"
+            placeholder="Apresente as opções e o contexto de cada uma."
+          ></textarea>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="tv-label" for="eg-revisado">Quem revisou</label>
+            <input
+              id="eg-revisado"
+              class="tv-input"
+              [(ngModel)]="revisadoPor"
+              name="revisadoPor"
+              [attr.maxlength]="limites.guiaRevisao"
+              placeholder="Ex.: curadoria do TeVejo, com duas pessoas autistas adultas"
+            />
+          </div>
+          <label class="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              class="mt-1"
+              [(ngModel)]="participacaoAutista"
+              name="participacaoAutista"
+            />
+            <span>A revisão teve participação de pessoas autistas.</span>
+          </label>
+          <label class="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              class="mt-1"
+              [checked]="revisaoProfissional()"
+              (change)="revisaoProfissional.set($any($event.target).checked)"
+            />
+            <span>Passou por revisão de profissional qualificado.</span>
+          </label>
+          @if (revisaoProfissional()) {
+            <div>
+              <label class="tv-label" for="eg-profissional"
+                >Profissional (área e registro, se houver)</label
+              >
+              <input
+                id="eg-profissional"
+                class="tv-input"
+                [(ngModel)]="revisaoProfissionalDetalhe"
+                name="revisaoProfissionalDetalhe"
+                [attr.maxlength]="limites.guiaRevisao"
+              />
+            </div>
+          }
+        </div>
+      </section>
+
+      @if (erros().length > 0) {
+        <div class="tv-alert tv-alert-error" role="alert">
+          <i class="fas fa-circle-exclamation mt-[2px]" aria-hidden="true"></i>
+          <ul class="list-disc pl-4">
+            @for (e of erros(); track $index) {
+              <li>{{ e }}</li>
+            }
+          </ul>
+        </div>
+      }
+      @if (sucesso(); as msg) {
+        <div class="tv-alert tv-alert-success" role="status">
+          <i class="fas fa-check-circle" aria-hidden="true"></i><span>{{ msg }}</span>
+        </div>
+      }
+    </div>
+
+    <!-- Lateral: situação e ações -->
+    <aside class="space-y-4 lg:sticky lg:top-4 self-start">
+      <div class="tv-card p-5 space-y-3">
+        <p class="tv-page-eyebrow">Situação</p>
+        <p class="text-sm font-semibold">
+          {{ status() === 'publicado' ? 'Publicado' : 'Rascunho (só você vê)' }}
+        </p>
+
+        <p class="tv-page-eyebrow pt-2">Antes de publicar</p>
+        @if (pendencias().length === 0) {
+          <p class="text-sm">
+            <i
+              class="fas fa-circle-check"
+              style="color: var(--color-tv-success)"
+              aria-hidden="true"
+            ></i>
+            Tudo pronto.
+          </p>
+        } @else {
+          <ul class="text-sm space-y-1">
+            @for (p of pendencias(); track p) {
+              <li><i class="fas fa-circle-minus text-xs" aria-hidden="true"></i> {{ p }}</li>
+            }
+          </ul>
+        }
+
+        <div class="flex flex-col gap-2 pt-2">
+          @if (status() === 'publicado') {
+            <button type="submit" class="tv-btn tv-btn-primary" [disabled]="salvando()">
+              Salvar alterações
+            </button>
+            <button type="button" class="tv-btn tv-btn-secondary" (click)="despublicar()">
+              Voltar a rascunho
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="tv-btn tv-btn-primary"
+              (click)="salvar(true)"
+              [disabled]="salvando()"
+            >
+              Salvar e publicar
+            </button>
+            <button type="submit" class="tv-btn tv-btn-secondary" [disabled]="salvando()">
+              Salvar rascunho
+            </button>
+          }
+          @if (id()) {
+            @if (!confirmandoExclusao()) {
+              <button
+                type="button"
+                class="tv-btn tv-btn-ghost"
+                (click)="confirmandoExclusao.set(true)"
+              >
+                <i class="fas fa-trash" aria-hidden="true"></i> Excluir guia
+              </button>
+            } @else {
+              <div class="tv-alert tv-alert-warning flex-col" role="alert">
+                <span
+                  >Excluir apaga o guia, os favoritos e o progresso de quem usa. Não dá para
+                  desfazer.</span
+                >
+                <div class="flex gap-2">
+                  <button type="button" class="tv-btn tv-btn-danger tv-btn-sm" (click)="excluir()">
+                    Excluir
+                  </button>
+                  <button
+                    type="button"
+                    class="tv-btn tv-btn-ghost tv-btn-sm"
+                    (click)="confirmandoExclusao.set(false)"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="tv-card p-5 space-y-2 text-sm">
+        <p class="tv-page-eyebrow">Dicas</p>
+        <ul class="list-disc pl-4 space-y-1">
+          <li>Uma ação por cartão.</li>
+          <li>Frases curtas e diretas; evite termos técnicos.</li>
+          <li>No “Aconteceu agora”, comece pelo que garante segurança e calma.</li>
+          <li>Inclua opções para comunicar uma necessidade, pedir ajuda ou fazer uma pausa.</li>
+          <li>Respeite a dignidade da pessoa autista: o objetivo é apoiar, não “corrigir”.</li>
+        </ul>
+      </div>
+    </aside>
+  </form>
+</div>

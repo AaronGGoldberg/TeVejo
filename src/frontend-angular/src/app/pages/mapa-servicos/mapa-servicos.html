@@ -1,0 +1,300 @@
+<div class="max-w-4xl mx-auto space-y-6">
+  <div>
+    <h1 class="tv-page-title" data-guia="mapa-servicos">Mapa de serviços</h1>
+    <p class="tv-page-subtitle pt-2">
+      Clínicas e serviços de saúde perto de você, como atendimento para autismo, psicologia e
+      terapias.
+    </p>
+  </div>
+
+  <div class="space-y-3">
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        class="tv-btn tv-btn-primary"
+        (click)="usarMinhaLocalizacao()"
+        [disabled]="localizando()"
+      >
+        <i class="fas fa-crosshairs text-xs" aria-hidden="true"></i>
+        {{ localizando() ? 'Procurando…' : 'Ver perto de mim' }}
+      </button>
+    </div>
+    <p class="text-xs" style="color: var(--color-tv-muted-fg)">
+      O navegador vai pedir a sua permissão. Usamos a sua localização só para mostrar o que tem por
+      perto. Não guardamos onde você está.
+    </p>
+
+    <div>
+      <label class="tv-label" for="ms-busca">Ou procure um bairro ou endereço</label>
+      <div class="flex gap-2">
+        <input
+          id="ms-busca"
+          data-guia="mapa-busca"
+          type="text"
+          class="tv-input"
+          #busca
+          placeholder="Ex: Lagoa Nova, Natal"
+          (keydown.enter)="$event.preventDefault(); buscarLugar(busca.value)"
+        />
+        <button
+          type="button"
+          class="tv-btn tv-btn-secondary shrink-0"
+          (click)="buscarLugar(busca.value)"
+        >
+          <i class="fas fa-magnifying-glass text-xs" aria-hidden="true"></i> Buscar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (aviso(); as msg) {
+    <p class="tv-alert tv-alert-info" role="status">{{ msg }}</p>
+  }
+  @if (erro(); as msg) {
+    <div class="tv-alert tv-alert-error" role="alert">
+      {{ msg }}
+      <button type="button" (click)="carregar()" class="tv-btn tv-btn-ghost tv-btn-sm ml-2">
+        Tentar novamente
+      </button>
+    </div>
+  }
+
+  <div class="mapa-filtro">
+    <div>
+      <label class="tv-label" for="mapa-filtro"
+        ><i class="fas fa-sliders" aria-hidden="true"></i> Filtrar serviços</label
+      >
+      <select
+        id="mapa-filtro"
+        data-guia="mapa-filtro"
+        class="tv-input"
+        #filtroCampo
+        [value]="filtro() ?? ''"
+        (change)="aplicarFiltro(filtroCampo.value)"
+      >
+        <option value="">Todos os serviços</option>
+        @for (grupo of gruposFiltro; track grupo.nome) {
+          <optgroup [label]="grupo.nome">
+            @for (opcao of grupo.opcoes; track opcao.id) {
+              <option [value]="opcao.id">{{ opcao.nome }}</option>
+            }
+          </optgroup>
+        }
+      </select>
+    </div>
+    @if (!carregando() && !erro() && filtro()) {
+      <p class="mapa-resultados" role="status">
+        {{ visiveis().length }}
+        {{
+          visiveis().length === 1
+            ? 'serviço encontrado nesta busca'
+            : 'serviços encontrados nesta busca'
+        }}
+      </p>
+    }
+  </div>
+
+  <div
+    #mapa
+    class="tv-mapa"
+    role="application"
+    aria-label="Mapa com os serviços de saúde. A mesma lista está logo abaixo, em texto."
+  ></div>
+
+  @if (carregando()) {
+    <div class="tv-loading-row">
+      <span class="tv-dot-loader" aria-hidden="true"><span></span><span></span><span></span></span>
+      Procurando serviços…
+    </div>
+  }
+
+  <!-- Fluxo Alternativo III: nada encontrado -->
+  @if (!carregando() && !erro() && todos().length === 0) {
+    <div class="tv-empty tv-card">
+      <img src="/assets/girassol.svg" alt="" class="w-14" aria-hidden="true" />
+      <p class="tv-empty-title">Não encontramos serviços por aqui.</p>
+      <p class="tv-empty-desc">Tente outra região ou outro bairro.</p>
+    </div>
+  }
+
+  @if (!carregando() && !erro() && filtro() && todos().length > 0 && visiveis().length === 0) {
+    <p class="tv-alert tv-alert-info">
+      Nenhum serviço desta busca corresponde ao filtro. Selecione Todos os serviços ou procure em
+      outra região.
+    </p>
+  }
+
+  @if (visiveis().length > 0) {
+    <ul class="space-y-3" aria-label="Serviços de saúde encontrados" data-guia="mapa-resultados">
+      @for (s of visiveis(); track s.id) {
+        <li
+          class="tv-card p-5 space-y-2"
+          [style.outline]="selecionadoId() === s.id ? '2px solid var(--color-tv-primary)' : null"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <p class="tv-section-title">{{ s.nome }}</p>
+            <span
+              class="text-xs font-semibold shrink-0"
+              style="color: var(--color-tv-primary-ink)"
+              >{{ textoDistancia(s.distanciaKm) }}</span
+            >
+          </div>
+          @if (classificacoesDoServico(s); as tipos) {
+            @if (tipos.length) {
+              <div class="mapa-etiquetas">
+                @for (tipo of tipos; track tipo.id) {
+                  <span class="mapa-etiqueta"
+                    ><i class="fas" [ngClass]="tipo.icone" aria-hidden="true"></i>
+                    {{ tipo.nome }}</span
+                  >
+                }
+              </div>
+            }
+          }
+          @if (s.endereco) {
+            <p class="text-sm" style="color: var(--color-tv-muted-fg)">
+              <i class="fas fa-location-dot text-xs" aria-hidden="true"></i> {{ s.endereco }}
+            </p>
+          }
+          @if (s.telefone) {
+            <p class="text-sm" style="color: var(--color-tv-muted-fg)">
+              <i class="fas fa-phone text-xs" aria-hidden="true"></i> {{ s.telefone }}
+            </p>
+          }
+          @if (s.horario) {
+            <p class="text-sm" style="color: var(--color-tv-muted-fg)">
+              <i class="far fa-clock text-xs" aria-hidden="true"></i> {{ s.horario }}
+            </p>
+          }
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" class="tv-btn tv-btn-secondary tv-btn-sm" (click)="selecionar(s)">
+              Ver no mapa
+            </button>
+            <a
+              class="tv-btn tv-btn-secondary tv-btn-sm"
+              [href]="comoChegar(s)"
+              target="_blank"
+              rel="noopener"
+              >Como chegar</a
+            >
+            @if (linkSite(s); as url) {
+              <a
+                class="tv-btn tv-btn-ghost tv-btn-sm mapa-site"
+                [href]="url"
+                target="_blank"
+                rel="noopener"
+                >Site</a
+              >
+            }
+            @if (temCanal(s)) {
+              <button
+                type="button"
+                class="tv-btn tv-btn-primary tv-btn-sm mapa-acao-principal"
+                (click)="abrirContato(s, janelaContato)"
+              >
+                <i class="fas fa-comment-dots" aria-hidden="true"></i> Entrar em contato
+              </button>
+            } @else {
+              <span class="text-xs self-center" style="color: var(--color-tv-muted-fg)"
+                >Contato não cadastrado no mapa</span
+              >
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  <p class="text-xs" style="color: var(--color-tv-muted-fg)">
+    Dados do OpenStreetMap, feitos por voluntários. Podem estar incompletos ou desatualizados. Ligue
+    antes de ir para confirmar o atendimento.
+  </p>
+</div>
+
+<dialog
+  #janelaContato
+  class="tv-card mapa-contato"
+  aria-labelledby="mapa-contato-titulo"
+  (close)="fecharContato()"
+>
+  @if (contato(); as servico) {
+    <header class="mapa-contato-topo">
+      <span class="mapa-contato-icone"><i class="fas fa-comment-dots" aria-hidden="true"></i></span>
+      <div>
+        <h2 id="mapa-contato-titulo" class="tv-section-title">Entrar em contato</h2>
+        <p>{{ servico.nome }}</p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="tv-btn tv-btn-ghost tv-btn-sm" aria-label="Fechar" autofocus>
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </button>
+      </form>
+    </header>
+    <section class="mapa-contato-perguntas" aria-labelledby="mapa-contato-perguntas">
+      <h3 id="mapa-contato-perguntas" class="tv-label">Escolha uma pergunta</h3>
+      <div class="mapa-opcoes">
+        @for (pergunta of perguntas; track pergunta.nome) {
+          <button
+            type="button"
+            class="tv-btn tv-btn-secondary tv-btn-sm"
+            (click)="prepararMensagem(pergunta.texto)"
+          >
+            <i class="fas" [ngClass]="pergunta.icone" aria-hidden="true"></i> {{ pergunta.nome }}
+          </button>
+        }
+      </div>
+    </section>
+    <div class="mapa-contato-editor">
+      <label class="tv-label" for="mapa-mensagem">Revise sua mensagem</label>
+      <p class="mapa-contato-instrucao">
+        Edite para enviar por mensagem ou use como roteiro para a ligação.
+      </p>
+      <textarea
+        id="mapa-mensagem"
+        class="tv-input w-full"
+        rows="5"
+        maxlength="1000"
+        #texto
+        [value]="mensagem()"
+        (input)="mensagem.set(texto.value)"
+      ></textarea>
+    </div>
+    <footer class="mapa-contato-rodape">
+      <h3 class="tv-label">Escolha um canal da clínica</h3>
+      <div class="mapa-opcoes">
+        @if (email(); as url) {
+          <a class="tv-btn tv-btn-primary tv-btn-sm" [href]="url"
+            ><i class="fas fa-envelope" aria-hidden="true"></i> Abrir no e-mail</a
+          >
+        }
+        @if (whatsapp(); as url) {
+          <a
+            class="tv-btn tv-btn-primary tv-btn-sm"
+            [href]="url"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><i class="fab fa-whatsapp" aria-hidden="true"></i> Abrir no WhatsApp</a
+          >
+        }
+        @if (canais()?.telefone; as numero) {
+          <a class="tv-btn tv-btn-secondary tv-btn-sm" [href]="'tel:' + numero"
+            ><i class="fas fa-phone" aria-hidden="true"></i> Ligar para {{ numero }}</a
+          >
+        }
+        @if (canais()?.site; as url) {
+          <a
+            class="tv-btn tv-btn-secondary tv-btn-sm"
+            [href]="url"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Abrir site</a
+          >
+        }
+      </div>
+      <p class="text-xs" style="color: var(--color-tv-muted-fg)">
+        Confira com a clínica se o canal está atualizado. Se pedirem um documento, combine o envio
+        diretamente com ela.
+      </p>
+    </footer>
+  }
+</dialog>

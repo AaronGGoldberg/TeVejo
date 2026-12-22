@@ -1,0 +1,142 @@
+name: HTTPS local
+# Valida a construção das imagens e a stack de produção (Docker + Gunicorn +
+# NGINX + HTTPS) sempre que a infraestrutura muda: em push na main e nas
+# branches de trabalho (chore/**) e em todo PR que mexa nesses arquivos.
+on:
+  push:
+    branches: [main, 'chore/**', '423-*']
+    paths:
+      - 'docker-compose.yml'
+      - '.env.example'
+      - 'src/frontend-angular/Dockerfile'
+      - 'src/frontend-angular/nginx*/*'
+      - 'src/frontend-angular/nginx.conf'
+      - 'src/frontend-angular/docker-entrypoint.d/**'
+      - 'src/backend_django/Dockerfile'
+      - 'src/backend_django/gunicorn.conf.py'
+      - 'src/backend_django/requirements.txt'
+      - 'src/backend_django/config/settings.py'
+      - 'testes/e2e/**'
+      - '.github/workflows/https.yml'
+  pull_request:
+    paths:
+      - 'docker-compose.yml'
+      - '.env.example'
+      - 'src/frontend-angular/Dockerfile'
+      - 'src/frontend-angular/nginx*/*'
+      - 'src/frontend-angular/nginx.conf'
+      - 'src/frontend-angular/docker-entrypoint.d/**'
+      - 'src/backend_django/Dockerfile'
+      - 'src/backend_django/gunicorn.conf.py'
+      - 'src/backend_django/requirements.txt'
+      - 'src/backend_django/config/settings.py'
+      - 'testes/e2e/**'
+      - '.github/workflows/https.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  https:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Segredos descartáveis do teste local
+        # O compose exige chave e senha fortes. Aqui são geradas na hora, valem só
+        # para este teste e somem com o runner. Os limites de login são soltos porque
+        # o teste ponta a ponta entra várias vezes seguidas do mesmo IP.
+        run: |
+          {
+            echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "LOGIN_RATE=6000"
+            echo "DJANGO_THROTTLE_LOGIN=6000/min"
+            echo "DJANGO_THROTTLE_CADASTRO=6000/hour"
+            echo "DJANGO_THROTTLE_REFRESH=6000/min"
+            echo "DJANGO_LOGIN_MAX_FALHAS=100000"
+          } >> "$GITHUB_ENV"
+
+      - name: Build das imagens (backend e frontend)
+        run: docker compose build
+
+      - name: Subir a stack (db + backend + frontend) e aguardar healthchecks
+        run: docker compose up -d --wait --wait-timeout 180
+
+      - name: Validar NGINX e o certificado local sem desativar a verificação TLS
+        run: |
+          docker compose exec -T frontend nginx -t
+          cert=src/frontend-angular/certs/server.crt
+          openssl x509 -in "$cert" -noout -dates -ext subjectAltName
+          curl --fail --show-error --cacert "$cert" https://localhost/api/health/
+
+      # Passos de evidência da Tarefa 4: o log de cada um serve de print para o PDF.
+      - name: "Evidência: containers em execução"
+        run: docker compose ps
+
+      - name: "Evidência: Gunicorn em execução (servidor de produção do backend)"
+        # UID numérico: o "docker compose top" traduz o UID com os usuários do runner
+        # (o 1000 aparecia como "packer"); dentro do container, 1000 é o usuário "app".
+        run: |
+          echo "--- Processos do container backend: master como root (UID 0), workers sem privilégios (UID 1000) ---"
+          docker top "$(docker compose ps -q backend)" -o uid,pid,ppid,args
+          echo "--- Dentro do container, o UID 1000 é o usuário app ---"
+          docker compose exec -T backend id app
+          echo "--- Logs do Gunicorn ---"
+          docker compose logs --no-color backend | grep -E "Starting gunicorn|Listening at|Using worker|Booting worker"
+
+      - name: "Evidência: NGINX em funcionamento (proxy reverso + HTTPS)"
+        run: |
+          cert=src/frontend-angular/certs/server.crt
+          docker compose exec -T frontend nginx -v
+          echo "--- HTTP (porta 80): o NGINX redireciona para HTTPS ---"
+          curl -sS -o /dev/null -D - http://localhost/api/health/
+          echo "--- HTTPS (porta 443): o NGINX termina o TLS e repassa ao Gunicorn ---"
+          curl -sS -D - --cacert "$cert" https://localhost/api/health/
+          echo
+          echo "--- Certificado usado pelo NGINX ---"
+          openssl x509 -in "$cert" -noout -subject -issuer -dates -ext subjectAltName
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: testes/e2e/package-lock.json
+
+      - name: Instalar Playwright
+        working-directory: testes/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Teste ponta a ponta (containers no runner)
+        working-directory: testes/e2e
+        env:
+          BASE_URL: https://localhost
+          CI: 'true'
+        run: npm test
+
+      - name: Logs dos containers (em caso de falha)
+        if: failure()
+        run: docker compose ps -a && docker compose logs --no-color
+
+      - name: Relatório do Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-https
+          path: testes/e2e/playwright-report
+
+      - name: "Evidência: print da aplicação via HTTPS"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-tarefa4
+          path: testes/e2e/evidencias
+          if-no-files-found: ignore
+
+      - name: Encerrar ambiente de teste
+        if: always()
+        run: docker compose down -v

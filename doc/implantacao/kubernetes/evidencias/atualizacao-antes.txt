@@ -1,0 +1,14 @@
+$ curl http://127.0.0.1:30080/api/health/   (ANTES da atualização)
+{"status":"ok","banco":"ok","engine":"postgresql","versao":"dev"}
+
+$ kubectl -n tevejo get deploy -o wide
+NOME       IMAGEM
+backend    ramoncout0/tevejo-backend:948623d0a0f618e9316c600e781349bf9b5dac2a
+frontend   ramoncout0/tevejo-frontend:948623d0a0f618e9316c600e781349bf9b5dac2a
+
+$ kubectl -n tevejo rollout history deployment/backend
+deployment.apps/backend 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+

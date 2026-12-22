@@ -1,0 +1,30 @@
+# Migrations rodam UMA vez por versão (Job), e não em cada réplica do Deployment:
+# evita duas réplicas migrando o banco ao mesmo tempo. O pipeline cria um Job por
+# imagem (nome com o hash do commit) e espera terminar antes de atualizar o Deployment.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: backend-migrate-${IMAGE_TAG_CURTA}
+  namespace: tevejo
+  labels: {app.kubernetes.io/name: backend-migrate, app.kubernetes.io/part-of: tevejo}
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: backend-migrate, app.kubernetes.io/part-of: tevejo}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: ${BACKEND_IMAGE}
+          command: ["sh", "-c", "python manage.py aguardar_banco && python manage.py migrate --noinput && python manage.py createcachetable"]
+          envFrom:
+            - configMapRef: {name: backend-config}
+          env:
+            - name: DJANGO_SECRET_KEY
+              valueFrom:
+                secretKeyRef: {name: tevejo-secrets, key: DJANGO_SECRET_KEY}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: tevejo-secrets, key: POSTGRES_PASSWORD}

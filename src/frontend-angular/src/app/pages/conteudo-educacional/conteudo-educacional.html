@@ -1,0 +1,259 @@
+<div class="max-w-5xl mx-auto space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div class="space-y-1">
+      <h1 class="tv-page-title">Conteúdos educacionais</h1>
+      <p class="tv-page-subtitle pt-1">Materiais educativos sobre o TEA.</p>
+    </div>
+    @if (isCurador() && !naAbaGuias()) {
+      <a
+        routerLink="/postar-conteudo"
+        class="tv-btn tv-btn-primary self-start sm:self-auto"
+        data-guia="publicar-conteudo"
+      >
+        <i class="fas fa-plus" aria-hidden="true"></i> Publicar conteúdo
+      </a>
+    }
+    @if (isCurador() && naAbaGuias()) {
+      <a
+        routerLink="/guias/novo"
+        data-guia="criar-guia-visual"
+        class="tv-btn tv-btn-primary self-start sm:self-auto"
+      >
+        <i class="fas fa-plus" aria-hidden="true"></i> Criar guia
+      </a>
+    }
+  </div>
+
+  <div class="tv-abas" role="tablist" aria-label="Tipos de conteúdo" (keydown)="teclaNaAba($event)">
+    <button
+      type="button"
+      role="tab"
+      id="aba-artigos"
+      aria-controls="painel-artigos"
+      [attr.aria-selected]="!naAbaGuias()"
+      [attr.tabindex]="naAbaGuias() ? -1 : 0"
+      class="tv-aba"
+      [class.tv-aba-ativa]="!naAbaGuias()"
+      (click)="trocarAba('artigos')"
+    >
+      <i class="fas fa-book-open" aria-hidden="true"></i> Artigos
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="aba-guias"
+      aria-controls="painel-guias"
+      data-guia="aba-guias"
+      [attr.aria-selected]="naAbaGuias()"
+      [attr.tabindex]="naAbaGuias() ? 0 : -1"
+      class="tv-aba"
+      [class.tv-aba-ativa]="naAbaGuias()"
+      (click)="trocarAba('guias')"
+    >
+      <i class="fas fa-images" aria-hidden="true"></i> Guias e Rotinas Visuais
+    </button>
+  </div>
+
+  @if (naAbaGuias()) {
+    <div id="painel-guias" role="tabpanel" aria-labelledby="aba-guias" tabindex="0">
+      <app-guias-visuais />
+    </div>
+  } @else {
+    <div
+      id="painel-artigos"
+      role="tabpanel"
+      aria-labelledby="aba-artigos"
+      class="space-y-6"
+      tabindex="0"
+    >
+      @if (salvos().length > 0) {
+        <section aria-labelledby="titulo-artigos-salvos" class="tv-card p-4 sm:p-5 space-y-3">
+          <h2 id="titulo-artigos-salvos" class="tv-section-title flex items-center gap-2">
+            <i class="fas fa-star text-base text-[var(--color-tv-girassol)]" aria-hidden="true"></i>
+            Seus artigos salvos
+          </h2>
+          <ul class="grid gap-2 sm:grid-cols-2">
+            @for (artigo of salvos(); track artigo.id) {
+              <li class="min-w-0 max-w-full">
+                <a
+                  tvItemSalvo
+                  [routerLink]="['/conteudo-educacional', artigo.id]"
+                  [titulo]="artigo.titulo"
+                  [imagem]="
+                    artigo.imagem ||
+                    (artigo.capa_editorial
+                      ? '/assets/curadoria/' + artigo.capa_editorial + '.webp'
+                      : null)
+                  "
+                ></a>
+              </li>
+            }
+          </ul>
+        </section>
+      } @else if (erroSalvos()) {
+        <p role="status" class="text-sm text-[var(--color-tv-muted-fg)]">
+          Não foi possível carregar seus artigos salvos.
+        </p>
+      }
+
+      <div class="tv-card p-3 sm:p-4 space-y-3">
+        <div class="relative">
+          <i
+            class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-sm"
+            style="color: var(--color-tv-muted-fg)"
+            aria-hidden="true"
+          ></i>
+          <label class="sr-only" for="busca-conteudo">Buscar conteúdo</label>
+          <input
+            id="busca-conteudo"
+            type="search"
+            maxlength="80"
+            [ngModel]="busca()"
+            (ngModelChange)="busca.set($event)"
+            placeholder="Buscar por título, fonte ou assunto…"
+            class="tv-input"
+            style="padding-left: 44px; border-radius: 9999px"
+          />
+        </div>
+
+        @if (tags().length > 0) {
+          <div class="flex gap-2 flex-wrap" role="group" aria-label="Filtrar por categoria">
+            <button
+              (click)="filtrar(null)"
+              [class.tv-chip-active]="tagSelecionada() === null"
+              [attr.aria-pressed]="tagSelecionada() === null"
+              class="tv-chip"
+            >
+              Todos
+            </button>
+            @for (tag of tags(); track tag.id) {
+              <button
+                (click)="filtrar(tag.id)"
+                [class.tv-chip-active]="tagSelecionada() === tag.id"
+                [attr.aria-pressed]="tagSelecionada() === tag.id"
+                class="tv-chip max-w-[14rem]"
+                [title]="tag.nome"
+              >
+                <span
+                  class="tv-bolinha"
+                  [style.background]="tag.nome | corDaMarca"
+                  aria-hidden="true"
+                ></span>
+                <span class="truncate">{{ tag.nome }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (!carregando() && !erro()) {
+        <p class="text-sm" style="color: var(--color-tv-muted-fg)">
+          {{ conteudosFiltrados.length }}
+          {{ conteudosFiltrados.length === 1 ? 'conteúdo encontrado' : 'conteúdos encontrados' }}
+        </p>
+      }
+
+      @if (carregando()) {
+        <div class="tv-loading-row">
+          <span class="tv-dot-loader" aria-hidden="true"
+            ><span></span><span></span><span></span
+          ></span>
+          Carregando conteúdos…
+        </div>
+      }
+
+      @if (erro(); as msg) {
+        <div class="tv-alert tv-alert-error" role="alert">
+          <i class="fas fa-circle-exclamation mt-[2px]" aria-hidden="true"></i>
+          <span>{{ msg }}</span>
+        </div>
+      }
+
+      @if (!carregando() && conteudosFiltrados.length === 0 && !erro()) {
+        <div class="tv-empty tv-card">
+          <img src="/assets/girassol.svg" alt="" class="w-14" aria-hidden="true" />
+          <p class="tv-empty-title">Nenhum conteúdo encontrado</p>
+          <p class="tv-empty-desc">Tente ajustar os filtros ou buscar por outro termo.</p>
+        </div>
+      }
+
+      <div class="grid gap-5 md:grid-cols-2 tv-stagger">
+        @for (conteudo of conteudosFiltrados; track conteudo.id) {
+          <a
+            [routerLink]="['/conteudo-educacional', conteudo.id]"
+            class="tv-card tv-card-hover p-6 group flex flex-col gap-3 relative overflow-hidden"
+          >
+            <span
+              class="absolute inset-y-0 left-0 w-1.5"
+              [style.background]="conteudo.tipos[0]?.nome ?? conteudo.titulo | corDaMarca"
+              aria-hidden="true"
+            ></span>
+
+            <div class="flex items-center gap-2 flex-wrap min-w-0">
+              @for (tipo of conteudo.tipos; track tipo.id) {
+                <span
+                  class="tv-badge max-w-[12rem]"
+                  [ngClass]="tipo.nome | tomDaMarca"
+                  [title]="tipo.nome"
+                >
+                  {{ tipo.nome }}
+                </span>
+              }
+              @if (conteudo.demonstrativo) {
+                <span class="tv-badge">Demonstração · sem revisão da curadoria</span>
+              }
+            </div>
+
+            @if (conteudo.imagem || conteudo.capa_editorial) {
+              <img
+                class="w-full h-40 rounded-xl object-cover"
+                loading="lazy"
+                alt=""
+                [src]="conteudo.imagem || '/assets/curadoria/' + conteudo.capa_editorial + '.webp'"
+              />
+            }
+
+            <h2
+              class="tv-section-title leading-snug tv-linhas-2 group-hover:text-[var(--color-tv-primary-ink)] transition-colors"
+            >
+              {{ conteudo.titulo }}
+            </h2>
+
+            <p
+              class="text-sm leading-relaxed tv-linhas-3 flex-1"
+              style="color: var(--color-tv-muted-fg)"
+            >
+              {{ conteudo.descricao | textoSimples }}
+            </p>
+
+            <div
+              class="flex items-center gap-3 pt-3 min-w-0"
+              style="border-top: 1px solid var(--tv-border-blue)"
+            >
+              @if (conteudo.curador) {
+                <span class="tv-avatar tv-avatar-sm" [ngClass]="conteudo.curador.nome | tomDaMarca">
+                  {{ conteudo.curador.nome | iniciais }}
+                </span>
+              }
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold truncate">
+                  {{ conteudo.curador?.nome ?? 'Curadoria TeVejo' }}
+                </p>
+                <p
+                  class="text-xs truncate"
+                  style="color: var(--color-tv-muted-fg)"
+                  [title]="conteudo.fonte"
+                >
+                  Fonte: {{ conteudo.fonte }}
+                </p>
+              </div>
+              <span class="text-xs shrink-0" style="color: var(--color-tv-muted-fg)">
+                {{ conteudo.criado_em | date: 'dd MMM yyyy' : '' : 'pt-BR' }}
+              </span>
+            </div>
+          </a>
+        }
+      </div>
+    </div>
+  }
+</div>

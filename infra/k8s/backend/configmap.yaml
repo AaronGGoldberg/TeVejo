@@ -1,0 +1,21 @@
+# Configuração NÃO secreta do backend. Segredos ficam no Secret "tevejo-secrets".
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: tevejo
+  labels: {app.kubernetes.io/name: backend, app.kubernetes.io/part-of: tevejo}
+data:
+  DJANGO_DEBUG: "False"
+  # nginx envia "Host: backend" (nome do Service); healthcheck usa localhost.
+  DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,backend,backend.tevejo,backend.tevejo.svc.cluster.local"
+  # Origem pela qual o site é acessado (admin/CSRF). Ajuste para http(s)://<IP-ou-domínio>:<porta>.
+  DJANGO_CSRF_TRUSTED_ORIGINS: "http://localhost,http://127.0.0.1"
+  DJANGO_FORCE_HTTPS: "False"
+  DJANGO_EXPOSE_DOCS: "False"
+  DJANGO_NUM_PROXIES: "1"
+  DJANGO_MEDIA_ROOT: /app/media
+  POSTGRES_DB: tevejo
+  POSTGRES_USER: tevejo
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"

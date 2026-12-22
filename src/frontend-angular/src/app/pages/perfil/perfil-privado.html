@@ -1,0 +1,105 @@
+<section class="tv-card painel" aria-labelledby="perfil-salvos" data-guia="perfil-salvos">
+  <header class="cabecalho">
+    <span class="emblema"><i class="fas fa-bookmark" aria-hidden="true"></i></span>
+    <div>
+      <h2 id="perfil-salvos" class="tv-section-title">Salvos</h2>
+      <p>Artigos e guias para consultar depois.</p>
+    </div>
+    <span class="privado"><i class="fas fa-lock" aria-hidden="true"></i> Só você vê</span>
+  </header>
+  <div class="colecoes">
+    <div class="colecao">
+      <h3><i class="fas fa-book-open" aria-hidden="true"></i> Artigos</h3>
+      @if (artigos(); as lista) {
+        <ul>
+          @for (artigo of lista; track artigo.id) {
+            <li>
+              <a
+                tvItemSalvo
+                [routerLink]="['/conteudo-educacional', artigo.id]"
+                [titulo]="artigo.titulo"
+                [imagem]="
+                  artigo.imagem ||
+                  (artigo.capa_editorial
+                    ? '/assets/curadoria/' + artigo.capa_editorial + '.webp'
+                    : null)
+                "
+              ></a>
+            </li>
+          } @empty {
+            <li class="estado">Você ainda não salvou artigos.</li>
+          }
+        </ul>
+      } @else if (erroArtigos()) {
+        <p class="estado" role="status">Não foi possível carregar os artigos salvos.</p>
+      } @else {
+        <p class="estado" role="status">Carregando artigos…</p>
+      }
+    </div>
+    <div class="colecao">
+      <h3><i class="fas fa-images" aria-hidden="true"></i> Guias e Rotinas Visuais</h3>
+      @if (guiasSalvos(); as lista) {
+        <ul>
+          @for (guia of lista; track guia.id) {
+            <li>
+              <a
+                tvItemSalvo
+                [routerLink]="['/guias', guia.id]"
+                [titulo]="guia.titulo"
+                [imagem]="capaGuia(guia)"
+              ></a>
+            </li>
+          } @empty {
+            <li class="estado">Você ainda não salvou guias.</li>
+          }
+        </ul>
+      } @else if (erroGuias()) {
+        <p class="estado" role="status">Não foi possível carregar os guias salvos.</p>
+      } @else {
+        <p class="estado" role="status">Carregando guias…</p>
+      }
+    </div>
+  </div>
+</section>
+
+<section
+  class="tv-card painel agenda"
+  aria-labelledby="perfil-encontros"
+  data-guia="perfil-encontros"
+>
+  <header class="cabecalho">
+    <span class="emblema"><i class="fas fa-calendar-days" aria-hidden="true"></i></span>
+    <div>
+      <h2 id="perfil-encontros" class="tv-section-title">Meus próximos encontros</h2>
+      <p>Encontros com presença confirmada.</p>
+    </div>
+    <span class="privado"><i class="fas fa-lock" aria-hidden="true"></i> Só você vê</span>
+  </header>
+  @if (encontros(); as lista) {
+    <ul>
+      @for (encontro of lista; track encontro.id) {
+        <li>
+          <a routerLink="/encontros" [queryParams]="{ encontro: encontro.id }" class="item">
+            <span class="data" aria-hidden="true">
+              <strong>{{ encontro.data_hr_encontro | date: 'dd' }}</strong>
+              <span>{{ encontro.data_hr_encontro | date: 'MMM' }}</span>
+            </span>
+            <span>
+              <span>{{ encontro.titulo }}</span>
+              <time [attr.datetime]="encontro.data_hr_encontro">
+                {{ encontro.data_hr_encontro | date: 'dd/MM/yyyy, HH:mm' }}
+              </time>
+            </span>
+            <i class="fas fa-chevron-right seta" aria-hidden="true"></i>
+          </a>
+        </li>
+      } @empty {
+        <li class="estado">Nenhum encontro futuro com presença confirmada.</li>
+      }
+    </ul>
+  } @else if (erroEncontros()) {
+    <p class="estado" role="status">Não foi possível carregar seus encontros.</p>
+  } @else {
+    <p class="estado" role="status">Carregando encontros…</p>
+  }
+</section>

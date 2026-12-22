@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Duas camisetas em cabides de cores diferentes.">
+  <rect width="800" height="600" fill="#FFF6E6"/>
+  <circle cx="102" cy="100" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="698" cy="150" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#F5E0B4"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(255 352) scale(1.3)"><path d="M-30-116L-70-97-99-58-65-34-45-55V42H45V-55L65-34 99-58 70-97 30-116Q0-84-30-116Z" fill="#E57373"/></g>
+    <g transform="translate(534 352) scale(1.3)"><path d="M-30-116L-70-97-99-58-65-34-45-55V42H45V-55L65-34 99-58 70-97 30-116Q0-84-30-116Z" fill="#5AA6E1"/></g>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+{% load painel %}
+{% areas_admin available_apps as areas %}
+<nav class="tv-rail" aria-label="Navegação administrativa">
+  <a class="tv-home" href="{% url 'admin:index' %}"><span aria-hidden="true">⌂</span> Visão geral</a>
+  <div class="tv-nav-areas">
+    {% for area in areas %}
+    <details class="tv-nav-group">
+      <summary><span class="tv-dot {{ area.icone }}"></span>{{ area.nome }}</summary>
+      {% for model in area.modelos %}{% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% elif model.add_url %}<a href="{{ model.add_url }}">Adicionar {{ model.name }}</a>{% endif %}{% endfor %}
+    </details>
+    {% endfor %}
+  </div>
+</nav>

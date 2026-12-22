@@ -1,0 +1,605 @@
+<!--
+  Página inicial (CDU028): a história de uma oficina de gravura.
+  Hero com a gravura de girassol e o Gui com cordão; capítulos que trocam de cena
+  conforme a rolagem; os três caminhos da plataforma e o convite final.
+-->
+<div
+  class="tv-home -mx-5 lg:-mx-10 -mt-8 lg:-mt-10 -mb-8 lg:-mb-10"
+  [class.pausado]="pausado()"
+  [class.movimento]="!pausado()"
+>
+  @if (mensagem) {
+    <div class="tv-alert tv-alert-success mx-5 lg:mx-10 mt-8" role="status">
+      <i class="fas fa-circle-check mt-[2px]" aria-hidden="true"></i>
+      <span>{{ mensagem }}</span>
+    </div>
+  }
+
+  <button
+    type="button"
+    class="pausa"
+    (click)="alternarAnimacao()"
+    [attr.aria-pressed]="pausado()"
+    [attr.aria-label]="pausado() ? 'Retomar animações' : 'Pausar animações'"
+  >
+    @if (!pausado()) {
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
+        <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
+      </svg>
+    } @else {
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+      </svg>
+    }
+    <span class="pausa-texto">{{ pausado() ? 'Retomar animações' : 'Pausar animações' }}</span>
+  </button>
+
+  <!-- HERO -->
+  <section class="hero gutter" aria-labelledby="titulo-hero">
+    <div class="largura hero-grade">
+      <div class="hero-texto">
+        <p class="rotulo">
+          {{ logado() ? 'Olá, ' + primeiroNome() + '!' : 'Um lugar para todo mundo' }}
+        </p>
+        <h1 id="titulo-hero">E se o mundo também <span class="italico">se adaptasse?</span></h1>
+        <p class="lead">
+          O TeVejo é um lugar para pessoas com TEA, famílias, cuidadores e educadores. Aqui você
+          conversa, aprende e encontra gente que entende você.
+        </p>
+        <div class="hero-acoes">
+          @if (!logado()) {
+            <a class="botao botao-primario" routerLink="/cadastro"
+              >Criar conta grátis
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M5 12h14M13 6l6 6-6 6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+          } @else {
+            <a class="botao botao-primario" routerLink="/comunidades"
+              >Explorar comunidades
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M5 12h14M13 6l6 6-6 6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+          }
+          <button type="button" class="botao botao-secundario" (click)="irPara(historia)">
+            Ver a história
+          </button>
+        </div>
+        <ul class="para-quem" aria-label="Para quem é o TeVejo">
+          <li>Pessoas com TEA</li>
+          <li>Famílias</li>
+          <li>Cuidadores</li>
+          <li>Educadores</li>
+        </ul>
+      </div>
+
+      <!-- Matriz de gravura: o rolo passa e a tinta revela o girassol -->
+      <figure class="matriz" aria-label="Um desenho de girassol sendo pintado, com o Gui ao lado">
+        <div class="matriz-papel">
+          <svg viewBox="0 0 400 500" aria-hidden="true">
+            <defs>
+              <g id="tv-home-flor">
+                <circle r="62" />
+                <path id="tv-home-petala" d="M0-78L22-150L0-176L-22-150Z" />
+                <use href="#tv-home-petala" transform="rotate(30)" />
+                <use href="#tv-home-petala" transform="rotate(60)" />
+                <use href="#tv-home-petala" transform="rotate(90)" />
+                <use href="#tv-home-petala" transform="rotate(120)" />
+                <use href="#tv-home-petala" transform="rotate(150)" />
+                <use href="#tv-home-petala" transform="rotate(180)" />
+                <use href="#tv-home-petala" transform="rotate(210)" />
+                <use href="#tv-home-petala" transform="rotate(240)" />
+                <use href="#tv-home-petala" transform="rotate(270)" />
+                <use href="#tv-home-petala" transform="rotate(300)" />
+                <use href="#tv-home-petala" transform="rotate(330)" />
+              </g>
+              <clipPath id="tv-home-tinta">
+                <rect class="revela" x="0" y="0" width="400" height="500" />
+              </clipPath>
+            </defs>
+            <!-- entalhe (sem tinta) -->
+            <g
+              transform="translate(200 220) scale(.78)"
+              fill="none"
+              stroke="#D8CFBF"
+              stroke-width="3.5"
+            >
+              <use href="#tv-home-flor" />
+            </g>
+            <g stroke="#E6DED0" stroke-width="3"><path d="M40 430H360M40 448H300" /></g>
+            <!-- impressão com tinta -->
+            <g clip-path="url(#tv-home-tinta)">
+              <rect width="400" height="500" fill="#1D1A3A" />
+              <g transform="translate(200 220) scale(.78)" fill="#F2C14E">
+                <use href="#tv-home-flor" />
+              </g>
+              <circle cx="200" cy="220" r="27" fill="#1D1A3A" />
+              <g>
+                <circle cx="190" cy="211" r="3.5" fill="#F2C14E" />
+                <circle cx="208" cy="216" r="3.5" fill="#F2C14E" />
+                <circle cx="196" cy="230" r="3.5" fill="#F2C14E" />
+                <circle cx="211" cy="231" r="3.5" fill="#F2C14E" />
+              </g>
+              <text
+                x="40"
+                y="440"
+                font-family="Fraunces, Georgia, serif"
+                font-style="italic"
+                font-size="26"
+                fill="#FFFCF7"
+              >
+                te vejo, do seu jeito.
+              </text>
+            </g>
+            <!-- rolo de tinta -->
+            <g class="rolo">
+              <rect x="0" y="-10" width="46" height="520" rx="23" fill="#2C2A45" />
+              <rect x="10" y="-10" width="8" height="520" rx="4" fill="#4B4870" />
+            </g>
+          </svg>
+        </div>
+        <svg
+          class="gui-hero"
+          viewBox="0 0 13.10 19.90"
+          role="img"
+          aria-label="Gui, o guia do TeVejo, com o cordão de girassol"
+        >
+          <path
+            d="M7.85 7.77C9.30 7.77 10.36 8.40 11.10 9.68C11.77 10.84 12.09 12.57 12.09 14.79L12.09 18.92L11.56 18.92C10.08 18.92 8.98 18.57 8.31 17.83C7.64 17.09 7.32 15.92 7.32 14.30L7.32 7.77Z"
+            fill="#5AA6E1"
+          />
+          <path
+            d="M5.81 14.26C5.81 15.89 5.49 17.09 4.82 17.79C4.15 18.54 3.05 18.89 1.57 18.89L1.04 18.89L1.04 14.76C1.04 11.37 1.82 9.22 3.33 8.23C3.87 7.91 4.50 7.73 5.28 7.73L5.81 7.73Z"
+            fill="#5AA6E1"
+          />
+          <path
+            d="M3.23 4.17C3.23 3.71 3.26 3.32 3.37 2.93C3.48 2.55 3.62 2.23 3.79 1.95C4.22 1.35 4.82 1.03 5.59 1.03L5.95 1.03L5.95 7.21L5.70 7.21C4.89 7.21 4.29 6.92 3.83 6.36C3.41 5.83 3.19 5.09 3.19 4.17Z"
+            fill="#635AE0"
+          />
+          <path
+            d="M6.76 1.03L7.11 1.03C7.89 1.03 8.49 1.35 8.91 1.95C9.30 2.51 9.48 3.25 9.48 4.17C9.48 5.09 9.26 5.83 8.84 6.36C8.42 6.92 7.78 7.20 6.97 7.20L6.72 7.20L6.72 1.03Z"
+            fill="#635AE0"
+          />
+          <ellipse cx="4.75" cy="4.35" rx="0.62" ry="0.74" fill="#FFFFFF" />
+          <circle cx="4.78" cy="4.45" r="0.44" fill="#121214" />
+          <circle cx="4.92" cy="4.28" r="0.14" fill="#FFFFFF" />
+          <ellipse cx="8.05" cy="4.35" rx="0.62" ry="0.74" fill="#FFFFFF" />
+          <circle cx="8.02" cy="4.45" r="0.44" fill="#121214" />
+          <circle cx="8.16" cy="4.28" r="0.14" fill="#FFFFFF" />
+          <circle cx="4.1" cy="5.3" r="0.34" fill="#E57373" opacity=".45" />
+          <circle cx="8.7" cy="5.3" r="0.34" fill="#E57373" opacity=".45" />
+          <path
+            d="M3.55 7.75Q5.0 7.55 6.55 11.6Q8.1 7.55 9.55 7.75"
+            fill="none"
+            stroke="#2F8F5B"
+            stroke-width="0.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="6.55" cy="12.5" r="1.05" fill="#F2C14E" />
+          <circle cx="6.55" cy="12.5" r="0.42" fill="#594822" />
+        </svg>
+        <figcaption class="matriz-legenda">
+          <span>Um desenho de girassol</span><span>feito com calma</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ABERTURA -->
+  <section #historia class="abertura gutter" aria-labelledby="titulo-oficina">
+    <div class="largura abertura-grade">
+      <div class="abertura-texto">
+        <p class="rotulo">Uma tarde em Natal</p>
+        <h2 id="titulo-oficina">
+          Três pessoas foram a uma oficina de desenho. O TeVejo ajudou cada uma.
+        </h2>
+        <p class="lead">
+          Elas se conheceram no TeVejo. Cada uma usou um pedacinho da plataforma para chegar mais
+          tranquila.
+        </p>
+        <ul class="elenco">
+          <li style="--cor: #d99a2b">
+            <span
+              ><b>Lia</b> se incomoda com barulho. Ela perguntou numa comunidade como era o
+              lugar.</span
+            >
+          </li>
+          <li style="--cor: #3e7cc0">
+            <span
+              ><b>Caio</b> entende melhor com imagens. Ele leu um texto do TeVejo, explicado em
+              passos.</span
+            >
+          </li>
+          <li style="--cor: #8e63d6">
+            <span
+              ><b>Rosa</b> gosta de saber tudo antes. Ela viu o dia, o lugar e o mapa na página do
+              encontro.</span
+            >
+          </li>
+        </ul>
+        <div class="nota-cordao">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path
+              d="M8 4Q14 4 20 22Q26 4 32 4"
+              fill="none"
+              stroke="#2F8F5B"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <rect x="13" y="20" width="14" height="16" rx="3" fill="#2F8F5B" />
+            <circle cx="20" cy="28" r="5" fill="#F2C14E" />
+            <circle cx="20" cy="28" r="2" fill="#594822" />
+          </svg>
+          <span
+            >Lia e Rosa usam o cordão de girassol, um símbolo conhecido em vários lugares. É um
+            jeito de dizer: "eu preciso de mais tempo e calma". Usar é uma escolha.</span
+          >
+        </div>
+      </div>
+      <figure class="figura">
+        <img
+          class="ilustra"
+          src="assets/home/oficina.svg"
+          alt="Lia, Caio e Rosa trabalham lado a lado numa mesa de oficina, com matrizes, papel e rolo de tinta."
+          width="800"
+          height="600"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <!-- CAPÍTULOS -->
+  <section
+    class="historia gutter"
+    [attr.data-cena]="cena()"
+    aria-label="Como o TeVejo ajudou cada pessoa"
+  >
+    <div class="largura capitulos-grade">
+      <div class="capitulos">
+        <article #capitulo class="capitulo" data-cena="silencio" aria-labelledby="cap1">
+          <p class="capitulo-num">Capítulo 1 de 3 · Lia</p>
+          <h3 id="cap1">Lia perguntou antes de ir</h3>
+          <figure class="figura">
+            <img
+              class="ilustra"
+              src="assets/home/silencio.svg"
+              alt="Lia, de fones, trabalha numa mesa perto da janela; o barulho do resto da sala fica ao fundo."
+              width="800"
+              height="600"
+              loading="lazy"
+            />
+          </figure>
+          <p>
+            Para Lia, os sons de um lugar cheio parecem muito altos. Numa comunidade do TeVejo, ela
+            perguntou se a oficina seria barulhenta. Outras pessoas responderam: tem um canto calmo,
+            perto da janela, e pode usar fones.
+          </p>
+          <div class="ajuste">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="23" fill="#2F8F5B" opacity=".14" />
+              <path
+                d="M13 27v-3a11 11 0 0 1 22 0v3"
+                fill="none"
+                stroke="#2F8F5B"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <rect x="10" y="25" width="7" height="11" rx="3" fill="#2F8F5B" />
+              <rect x="31" y="25" width="7" height="11" rx="3" fill="#2F8F5B" />
+            </svg>
+            <div>
+              <b>O TeVejo ajudou: pessoas que se entendem</b
+              ><span>Lia foi sabendo que teria um canto calmo só para ela.</span>
+            </div>
+          </div>
+          <p class="no-tevejo">
+            Nas comunidades, as pessoas contam o que ajuda no dia a dia.<a
+              class="link-seta"
+              routerLink="/comunidades"
+              >Comunidades</a
+            >
+          </p>
+        </article>
+
+        <article #capitulo class="capitulo" data-cena="etapas" aria-labelledby="cap2">
+          <p class="capitulo-num">Capítulo 2 de 3 · Caio</p>
+          <h3 id="cap2">Caio leu um texto fácil</h3>
+          <figure class="figura">
+            <img
+              class="ilustra"
+              src="assets/home/etapas.svg"
+              alt="Painel com quatro etapas ilustradas: desenhar, entalhar, entintar e imprimir; Caio está na terceira."
+              width="800"
+              height="600"
+              loading="lazy"
+            />
+          </figure>
+          <p>
+            Explicação falada muito longa confunde o Caio. No TeVejo, ele achou um texto curto, com
+            imagens e passos: desenhar, entalhar, entintar e imprimir. Assim, ele soube o que ia
+            acontecer.
+          </p>
+          <div class="ajuste">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="23" fill="#3E7CC0" opacity=".14" />
+              <rect x="9" y="15" width="8" height="18" rx="2" fill="#3E7CC0" />
+              <rect x="20" y="15" width="8" height="18" rx="2" fill="#3E7CC0" />
+              <rect
+                x="31"
+                y="15"
+                width="8"
+                height="18"
+                rx="2"
+                fill="none"
+                stroke="#3E7CC0"
+                stroke-width="2.5"
+              />
+            </svg>
+            <div>
+              <b>O TeVejo ajudou: textos simples</b
+              ><span>Caio chegou sabendo o que fazer, sem medo de errar.</span>
+            </div>
+          </div>
+          <p class="no-tevejo">
+            Os textos explicam de um jeito simples e dizem de onde vêm.<a
+              class="link-seta"
+              routerLink="/conteudo-educacional"
+              >Conteúdos educativos</a
+            >
+          </p>
+        </article>
+
+        <article #capitulo class="capitulo" data-cena="aviso" aria-labelledby="cap3">
+          <p class="capitulo-num">Capítulo 3 de 3 · Rosa</p>
+          <h3 id="cap3">Rosa viu tudo antes</h3>
+          <figure class="figura">
+            <img
+              class="ilustra"
+              src="assets/home/aviso.svg"
+              alt="Rosa lê no celular o aviso da véspera: a oficina muda para a Sala 4, com o mapa do caminho."
+              width="800"
+              height="600"
+              loading="lazy"
+            />
+          </figure>
+          <p>
+            Mudança de repente deixa a Rosa aflita. No TeVejo, a página do encontro mostrava dia,
+            lugar e o que ia acontecer. Quando a sala mudou, ela recebeu o aviso um dia antes: Sala
+            4, no térreo, com o mapa.
+          </p>
+          <div class="ajuste">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="23" fill="#B7791F" opacity=".16" />
+              <rect
+                x="12"
+                y="13"
+                width="24"
+                height="23"
+                rx="4"
+                fill="none"
+                stroke="#B7791F"
+                stroke-width="2.5"
+              />
+              <path
+                d="M12 20h24M18 10v6M30 10v6"
+                stroke="#B7791F"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M19 28l3 3 6-7"
+                fill="none"
+                stroke="#B7791F"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <div>
+              <b>O TeVejo ajudou: avisos com antecedência</b
+              ><span>Rosa chegou tranquila, na sala certa e na hora certa.</span>
+            </div>
+          </div>
+          <p class="no-tevejo">
+            Nos encontros, você vê dia, lugar e o que vai acontecer antes de ir.<a
+              class="link-seta"
+              routerLink="/encontros"
+              >Encontros</a
+            >
+          </p>
+        </article>
+      </div>
+
+      <div class="palco" aria-hidden="true">
+        <div class="palco-moldura">
+          @for (c of cenas; track c) {
+            <img
+              class="ilustra"
+              [class.ativa]="cena() === c"
+              [src]="'assets/home/' + c + '.svg'"
+              alt=""
+              width="800"
+              height="600"
+            />
+          }
+        </div>
+        <div class="palco-legenda">
+          <span class="passos">
+            @for (c of cenas; track c) {
+              <span [class.ativo]="cena() === c"></span>
+            }
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VARAL -->
+  <section class="varal gutter" aria-labelledby="titulo-varal">
+    <div class="largura">
+      <p class="rotulo">Fim da tarde</p>
+      <h2 id="titulo-varal">Três pessoas. <span class="italico">Um lugar</span> para cada uma.</h2>
+      <p class="lead">
+        Cada uma usou o TeVejo do seu jeito. E as três terminaram a tarde com um desenho no varal.
+      </p>
+      <figure class="figura">
+        <img
+          class="ilustra"
+          src="assets/home/varal.svg"
+          alt="Três gravuras secam num varal: um girassol, ondas do mar e uma casa. Lia, Caio e Rosa estão logo abaixo."
+          width="800"
+          height="600"
+          loading="lazy"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <!-- RECURSOS -->
+  <section class="recursos gutter" aria-labelledby="titulo-recursos">
+    <div class="largura">
+      <div class="recursos-topo">
+        <p class="rotulo">No TeVejo</p>
+        <h2 id="titulo-recursos">Três jeitos de começar</h2>
+      </div>
+      <ul class="recursos-lista">
+        <li class="recurso">
+          <svg class="icone" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="24" cy="24" r="9" fill="#2F8F5B" />
+            <path d="M8 50c0-9 7-16 16-16s16 7 16 16z" fill="#2F8F5B" />
+            <circle cx="42" cy="22" r="8" fill="#F2C14E" />
+            <path d="M30 50c1-8 6-14 13-14 7 0 13 6 13 14z" fill="#F2C14E" />
+          </svg>
+          <h3>Comunidades</h3>
+          <p>
+            Grupos sobre o dia a dia, a escola e os seus direitos. Todos têm cuidado com as
+            conversas. Pergunte, conte sua experiência ou só leia, sem pressa.
+          </p>
+          <a class="link-seta" routerLink="/comunidades">Explorar comunidades</a>
+        </li>
+        <li class="recurso">
+          <svg class="icone" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M6 14c9-3 18-2 26 4v36c-8-6-17-7-26-4z" fill="#3E7CC0" />
+            <path d="M58 14c-9-3-18-2-26 4v36c8-6 17-7 26-4z" fill="#7DB4EE" />
+            <path d="M44 12v18l4-3 4 3V12" fill="#F2C14E" />
+          </svg>
+          <h3>Conteúdos educativos</h3>
+          <p>
+            Textos simples e fáceis de ler, que dizem de onde vêm. Para entender melhor o autismo e
+            os seus direitos.
+          </p>
+          <a class="link-seta" routerLink="/conteudo-educacional">Ler os conteúdos</a>
+        </li>
+        <li class="recurso">
+          <svg class="icone" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="8" y="12" width="40" height="40" rx="6" fill="#B7791F" />
+            <rect x="8" y="12" width="40" height="11" rx="5" fill="#8A5A12" />
+            <g fill="#FFFCF7">
+              <rect x="15" y="29" width="7" height="7" rx="1.5" />
+              <rect x="25" y="29" width="7" height="7" rx="1.5" />
+              <rect x="15" y="39" width="7" height="7" rx="1.5" />
+            </g>
+            <path d="M48 30a9 9 0 0 1 9 9c0 7-9 15-9 15s-9-8-9-15a9 9 0 0 1 9-9z" fill="#F2C14E" />
+            <circle cx="48" cy="39" r="3.2" fill="#8A5A12" />
+          </svg>
+          <h3>Encontros</h3>
+          <p>
+            Rodas de conversa pessoalmente ou pela internet. Você sabe o dia, o lugar e o que vai
+            acontecer antes de ir.
+          </p>
+          <a class="link-seta" routerLink="/encontros">{{
+            logado() ? 'Ver os encontros' : 'Entre para ver os encontros'
+          }}</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CONVITE -->
+  <section class="convite gutter" aria-labelledby="titulo-convite">
+    <div class="largura convite-grade">
+      <div class="conteudo">
+        <h2 id="titulo-convite">O seu jeito <span class="italico">tem lugar</span> aqui.</h2>
+        @if (!logado()) {
+          <p>
+            Crie sua conta para entrar nas comunidades e nos encontros. Os textos estão abertos para
+            todo mundo ler.
+          </p>
+        } @else {
+          <p>
+            Que bom ter você aqui. Escolha uma comunidade para conversar ou veja os próximos
+            encontros.
+          </p>
+        }
+        <div class="convite-acoes">
+          @if (!logado()) {
+            <a class="botao botao-primario" routerLink="/cadastro">Criar conta grátis</a>
+          } @else if (podeCriarComunidade()) {
+            <a class="botao botao-primario" routerLink="/criar-comunidade"
+              >Criar minha comunidade</a
+            >
+          }
+          <a class="botao botao-secundario" routerLink="/comunidades">Explorar comunidades</a>
+        </div>
+      </div>
+      <svg
+        class="gui-convite"
+        viewBox="0 0 13.10 19.90"
+        role="img"
+        aria-label="Gui, o guia do TeVejo, acenando com o cordão de girassol"
+      >
+        <path
+          d="M7.85 7.77C9.30 7.77 10.36 8.40 11.10 9.68C11.77 10.84 12.09 12.57 12.09 14.79L12.09 18.92L11.56 18.92C10.08 18.92 8.98 18.57 8.31 17.83C7.64 17.09 7.32 15.92 7.32 14.30L7.32 7.77Z"
+          fill="#5AA6E1"
+        />
+        <path
+          d="M5.81 14.26C5.81 15.89 5.49 17.09 4.82 17.79C4.15 18.54 3.05 18.89 1.57 18.89L1.04 18.89L1.04 14.76C1.04 11.37 1.82 9.22 3.33 8.23C3.87 7.91 4.50 7.73 5.28 7.73L5.81 7.73Z"
+          fill="#5AA6E1"
+        />
+        <path
+          d="M3.23 4.17C3.23 3.71 3.26 3.32 3.37 2.93C3.48 2.55 3.62 2.23 3.79 1.95C4.22 1.35 4.82 1.03 5.59 1.03L5.95 1.03L5.95 7.21L5.70 7.21C4.89 7.21 4.29 6.92 3.83 6.36C3.41 5.83 3.19 5.09 3.19 4.17Z"
+          fill="#635AE0"
+        />
+        <path
+          d="M6.76 1.03L7.11 1.03C7.89 1.03 8.49 1.35 8.91 1.95C9.30 2.51 9.48 3.25 9.48 4.17C9.48 5.09 9.26 5.83 8.84 6.36C8.42 6.92 7.78 7.20 6.97 7.20L6.72 7.20L6.72 1.03Z"
+          fill="#635AE0"
+        />
+        <ellipse cx="4.75" cy="4.35" rx="0.62" ry="0.74" fill="#FFFFFF" />
+        <circle cx="4.78" cy="4.45" r="0.44" fill="#121214" />
+        <circle cx="4.92" cy="4.28" r="0.14" fill="#FFFFFF" />
+        <ellipse cx="8.05" cy="4.35" rx="0.62" ry="0.74" fill="#FFFFFF" />
+        <circle cx="8.02" cy="4.45" r="0.44" fill="#121214" />
+        <circle cx="8.16" cy="4.28" r="0.14" fill="#FFFFFF" />
+        <circle cx="4.1" cy="5.3" r="0.34" fill="#E57373" opacity=".45" />
+        <circle cx="8.7" cy="5.3" r="0.34" fill="#E57373" opacity=".45" />
+        <path
+          d="M3.55 7.75Q5.0 7.55 6.55 11.6Q8.1 7.55 9.55 7.75"
+          fill="none"
+          stroke="#2F8F5B"
+          stroke-width="0.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx="6.55" cy="12.5" r="1.05" fill="#F2C14E" />
+        <circle cx="6.55" cy="12.5" r="0.42" fill="#594822" />
+      </svg>
+    </div>
+  </section>
+</div>

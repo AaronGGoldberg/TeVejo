@@ -1,0 +1,50 @@
+# Identidade usada pelos pipelines de CD (GitHub Actions): ServiceAccount com permissão
+# SOMENTE no namespace "tevejo" (nada de cluster-admin). Aplicar uma vez como administrador.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: deployer
+  namespace: tevejo
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: deployer
+  namespace: tevejo
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets", "replicasets"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "watch", "create", "delete"]
+  - apiGroups: [""]
+    resources: ["services", "configmaps", "persistentvolumeclaims"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "events"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: deployer
+  namespace: tevejo
+subjects:
+  - kind: ServiceAccount
+    name: deployer
+    namespace: tevejo
+roleRef:
+  kind: Role
+  name: deployer
+  apiGroup: rbac.authorization.k8s.io
+---
+# Token de longa duração da ServiceAccount (a partir do K8s 1.24 não é mais criado sozinho).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: deployer-token
+  namespace: tevejo
+  annotations:
+    kubernetes.io/service-account.name: deployer
+type: kubernetes.io/service-account-token

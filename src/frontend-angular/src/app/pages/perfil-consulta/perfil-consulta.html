@@ -1,0 +1,138 @@
+<section class="max-w-4xl mx-auto space-y-5">
+  @if (ehAdmin()) {
+    <a routerLink="/pessoas" queryParamsHandling="preserve" class="tv-btn tv-btn-ghost"
+      >← Voltar para pessoas</a
+    >
+  } @else {
+    <button type="button" class="tv-btn tv-btn-ghost" (click)="voltar()">← Voltar</button>
+  }
+  @if (estado(); as e) {
+    @switch (e.tipo) {
+      @case ('carregando') {
+        <p role="status">Carregando perfil…</p>
+      }
+      @case ('ausente') {
+        <h1 class="tv-page-title">Perfil não encontrado.</h1>
+      }
+      @case ('erro') {
+        <p role="alert">Não foi possível carregar o perfil. Tente novamente mais tarde.</p>
+        <button class="tv-btn tv-btn-secondary" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      }
+      @case ('perfil') {
+        <article class="tv-card perfil-consulta-cabecalho">
+          <div class="perfil-consulta-capa" aria-hidden="true"></div>
+          <div class="perfil-consulta-identidade">
+            @if (fotos.usar(e.perfil.foto); as foto) {
+              <img
+                [src]="foto"
+                (error)="fotos.marcarFalha(foto)"
+                alt=""
+                class="perfil-consulta-avatar object-cover"
+              />
+            } @else {
+              <span aria-hidden="true" class="tv-avatar perfil-consulta-avatar">{{
+                e.perfil.nome | iniciais
+              }}</span>
+            }
+            <div class="perfil-consulta-nome">
+              <h1 class="tv-page-title break-words">{{ e.perfil.nome }}</h1>
+              @if (!ehAdmin()) {
+                <button
+                  type="button"
+                  class="tv-btn tv-btn-secondary tv-btn-sm"
+                  (click)="denunciando.set(true)"
+                >
+                  <i class="far fa-flag" aria-hidden="true"></i> Denunciar pessoa
+                </button>
+              }
+            </div>
+          </div>
+          <div class="perfil-consulta-biografia">
+            <h2 class="perfil-consulta-titulo">
+              <i class="far fa-address-card" aria-hidden="true"></i> Biografia
+            </h2>
+            @if (e.perfil.biografia) {
+              <div
+                class="tv-texto-rico break-words"
+                [innerHTML]="e.perfil.biografia | textoRico"
+              ></div>
+            } @else {
+              <p>Biografia não informada.</p>
+            }
+          </div>
+        </article>
+
+        <section class="tv-card perfil-consulta-secao" aria-labelledby="titulo-comunidades">
+          <h2 id="titulo-comunidades" class="perfil-consulta-titulo">
+            <i class="fas fa-users" aria-hidden="true"></i> Comunidades
+          </h2>
+          @if (e.perfil.comunidades?.length) {
+            <ul class="perfil-consulta-comunidades">
+              @for (c of e.perfil.comunidades; track c.id) {
+                <li>
+                  <a [routerLink]="['/comunidades', c.id]" class="perfil-consulta-comunidade">
+                    <span class="perfil-consulta-comunidade-icone" aria-hidden="true">
+                      @if (c.icone) {
+                        <img [src]="c.icone" alt="" loading="lazy" />
+                      } @else {
+                        <i class="fas fa-users"></i>
+                      }
+                    </span>
+                    <span class="break-words">{{ c.nome }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p>Ainda não participa de nenhuma comunidade.</p>
+          }
+        </section>
+
+        <section class="tv-card perfil-consulta-secao" aria-labelledby="titulo-postagens">
+          <h2 id="titulo-postagens" class="perfil-consulta-titulo">
+            <i class="far fa-message" aria-hidden="true"></i> Últimas postagens
+          </h2>
+          @if (e.perfil.postagens?.length) {
+            <ul class="perfil-consulta-postagens">
+              @for (p of e.perfil.postagens; track p.id) {
+                <li class="perfil-consulta-postagem">
+                  <a
+                    [routerLink]="['/comunidades', p.comunidade_id]"
+                    class="font-medium hover:underline break-words"
+                    >{{ p.titulo }}</a
+                  >
+                  <p class="text-sm" style="color: var(--color-tv-muted-fg)">
+                    em {{ p.comunidade }} ·
+                    {{ p.criado_em | date: "dd 'de' MMMM 'de' yyyy" : '' : 'pt-BR' }} ·
+                    {{ p.curtidas }} {{ p.curtidas === 1 ? 'curtida' : 'curtidas' }} ·
+                    {{ p.comentarios }} {{ p.comentarios === 1 ? 'comentário' : 'comentários' }}
+                  </p>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p>Ainda não fez nenhuma postagem.</p>
+          }
+        </section>
+
+        @if (ehAdmin() && (administracaoNova() ?? e.perfil.administracao); as adm) {
+          <app-administracao-perfil
+            [perfilId]="e.perfil.id"
+            [administracao]="adm"
+            (atualizado)="administracaoNova.set($event)"
+          />
+        }
+
+        @if (denunciando()) {
+          <app-denunciar-usuario
+            [alvoId]="e.perfil.id"
+            [alvoNome]="e.perfil.nome"
+            (fechar)="denunciando.set(false)"
+          />
+        }
+      }
+    }
+  }
+</section>

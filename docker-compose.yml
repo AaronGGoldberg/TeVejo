@@ -1,0 +1,118 @@
+# Sobe o TeVejo completo: Postgres + backend Django + frontend Angular (nginx).
+#
+#   cp .env.example .env      # ajuste as senhas
+#   docker compose up --build
+#
+# Acesse https://localhost  (API em /api, Swagger em /api/docs, admin em /admin)
+# Saúde: https://localhost/healthz (nginx) e https://localhost/api/health/ (backend + banco)
+# Criar superusuário: docker compose exec backend python manage.py createsuperuser
+#
+# Rede: só o frontend publica porta no host (por padrão só em 127.0.0.1: para
+# expor, use um túnel/proxy com HTTPS ou BIND_ADDR=0.0.0.0). backend e db ficam
+# na rede interna do compose; o banco fica numa rede isolada, sem acesso à internet
+# e invisível para os outros containers do servidor.
+#
+# Variáveis obrigatórias no .env: DJANGO_SECRET_KEY e POSTGRES_PASSWORD
+# (veja doc/seguranca/README.md).
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tevejo}
+      POSTGRES_USER: ${POSTGRES_USER:-tevejo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - db_data:/var/lib/postgresql/data   # volume nomeado: dados sobrevivem ao "down"
+    networks:
+      - banco
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 200
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./src/backend_django
+      args:
+        APP_VERSION: ${TAG:-dev}
+    image: ${DOCKERHUB_USERNAME:-tevejo}/tevejo-backend:${TAG:-dev}
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tevejo}
+      POSTGRES_USER: ${POSTGRES_USER:-tevejo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+      POSTGRES_HOST: db
+      DJANGO_MEDIA_ROOT: /app/media
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Defina DJANGO_SECRET_KEY no .env}
+      DJANGO_ADMIN_URL: ${DJANGO_ADMIN_URL:-admin}
+      ENABLE_HTTPS: ${ENABLE_HTTPS:-true}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-https://localhost,https://127.0.0.1}
+      DJANGO_FORCE_HTTPS: ${DJANGO_FORCE_HTTPS:-False}
+      DJANGO_EXPOSE_DOCS: ${DJANGO_EXPOSE_DOCS:-False}
+      # Limites de tentativa de login (vazio = padrão rígido do settings.py).
+      DJANGO_THROTTLE_LOGIN: ${DJANGO_THROTTLE_LOGIN:-}
+      DJANGO_THROTTLE_CADASTRO: ${DJANGO_THROTTLE_CADASTRO:-}
+      DJANGO_THROTTLE_REFRESH: ${DJANGO_THROTTLE_REFRESH:-}
+      DJANGO_LOGIN_MAX_FALHAS: ${DJANGO_LOGIN_MAX_FALHAS:-}
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - publica
+      - banco
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    pids_limit: 300
+    # healthcheck definido no Dockerfile (GET /api/health/)
+
+  frontend:
+    build: ./src/frontend-angular
+    image: ${DOCKERHUB_USERNAME:-tevejo}/tevejo-frontend:${TAG:-dev}
+    restart: unless-stopped
+    environment:
+      ENABLE_HTTPS: ${ENABLE_HTTPS:-true}
+      SSL_DOMAIN: ${SSL_DOMAIN:-localhost}
+      SSL_DAYS: ${SSL_DAYS:-365}
+      BACKEND_HOST: backend:8000
+      # Mesmo endereço secreto do admin que o backend usa.
+      DJANGO_ADMIN_URL: ${DJANGO_ADMIN_URL:-admin}
+      LOGIN_RATE: ${LOGIN_RATE:-60}
+      # Com túnel/CDN na frente, troque (ex.: CF-Connecting-IP no Cloudflare).
+      REAL_IP_HEADER: ${REAL_IP_HEADER:-X-Forwarded-For}
+    volumes:
+      - ./src/frontend-angular/certs:/etc/nginx/certs
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:443:443"
+      - "${BIND_ADDR:-127.0.0.1}:80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - publica
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 200
+
+networks:
+  publica: {}
+  # Rede interna: sem rota para a internet. Só o backend e o banco estão nela.
+  banco:
+    internal: true
+
+volumes:
+  db_data:
+  media:

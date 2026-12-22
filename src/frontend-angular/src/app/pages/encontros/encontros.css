@@ -1,0 +1,12 @@
+.encontro-confirmado {
+  border-color: var(--color-tv-primary-ink);
+}
+
+.encontro-confirmado > button,
+.presenca-confirmada {
+  background: color-mix(in srgb, var(--color-tv-primary) 8%, var(--color-tv-card));
+}
+
+.presenca-confirmada {
+  color: var(--color-tv-primary-ink);
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Lancheira aberta com maçã e sanduíche.">
+  <rect width="800" height="600" fill="#FFF6E6"/>
+  <circle cx="102" cy="100" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="698" cy="150" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#F5E0B4"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(395 383) scale(1.45)"><rect x="-115" y="-68" width="230" height="125" rx="28" fill="#F2C14E"/><rect x="-91" y="-47" width="182" height="75" rx="20" fill="#FFFCF7"/><rect x="-18" y="50" width="36" height="18" rx="5" fill="#5AA6E1"/></g>
+    <g transform="translate(304 331) scale(0.77)"><path d="M0-32C-53-72-72 3-32 47Q0 70 32 47C72 3 53-72 0-32Z" fill="#E57373"/><path d="M0-32Q-3-56 14-71M4-50Q20-78 40-58Q28-44 4-50Z" fill="#9DCFAA"/></g>
+    <g transform="translate(475 320) scale(0.8)"><path d="M-80 37L13-71 80 37Z" fill="#F2C14E"/><path d="M-80 37V58H80V37Z" fill="#9DCFAA"/><path d="M-60 48h122" fill="none"/></g>
+  </g>
+</svg>

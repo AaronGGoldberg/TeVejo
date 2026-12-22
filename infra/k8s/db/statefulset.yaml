@@ -1,0 +1,73 @@
+# Postgres do TeVejo. Dados num PVC (StorageClass padrão do K3s: local-path).
+# Credenciais vêm do Secret "tevejo-secrets" (criado uma vez pelo administrador, ver k8s/README.md).
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: tevejo
+  labels: {app.kubernetes.io/name: db, app.kubernetes.io/part-of: tevejo}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+  namespace: tevejo
+  labels: {app.kubernetes.io/name: db, app.kubernetes.io/part-of: tevejo}
+spec:
+  serviceName: db
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: db
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: db, app.kubernetes.io/part-of: tevejo}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: tevejo
+            - name: POSTGRES_USER
+              value: tevejo
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: tevejo-secrets, key: POSTGRES_PASSWORD}
+            # Subpasta: o volume novo traz "lost+found" na raiz e o initdb recusa diretório não vazio.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U tevejo -d tevejo"]
+            periodSeconds: 5
+            failureThreshold: 10
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U tevejo -d tevejo"]
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - name: dados
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: dados
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 2Gi

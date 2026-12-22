@@ -1,0 +1,269 @@
+<div class="space-y-8">
+  <!-- Aconteceu agora: o caminho mais urgente fica no topo, com o mínimo de cliques -->
+  <section class="tv-guias-agora" aria-labelledby="titulo-aconteceu" data-guia="guias-aconteceu">
+    <div class="space-y-1">
+      <p class="tv-page-eyebrow">
+        <i class="fas fa-life-ring" aria-hidden="true"></i> Aconteceu agora
+      </p>
+      <h2 id="titulo-aconteceu" class="tv-section-title">O que eu faço?</h2>
+      <p class="text-sm" style="color: var(--color-tv-muted-fg)">
+        Descreva a situação com as suas palavras. O primeiro passo aparece logo abaixo.
+      </p>
+    </div>
+
+    <div class="relative">
+      <i
+        class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-sm"
+        style="color: var(--color-tv-muted-fg)"
+        aria-hidden="true"
+      ></i>
+      <label class="sr-only" for="busca-aconteceu">Descreva o que está acontecendo</label>
+      <input
+        #campoBusca
+        id="busca-aconteceu"
+        type="search"
+        maxlength="200"
+        autocomplete="off"
+        [(ngModel)]="busca"
+        (ngModelChange)="buscar($event)"
+        placeholder="Ex.: minha filha está muito incomodada com o barulho"
+        class="tv-input"
+        style="padding-left: 44px; border-radius: 9999px"
+      />
+    </div>
+
+    @let estado = estadoBusca();
+    @if (estado.tipo === 'vazio') {
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Exemplos de situações">
+        @for (exemplo of exemplos; track exemplo) {
+          <button type="button" class="tv-chip" (click)="usarExemplo(exemplo)">
+            “{{ exemplo }}”
+          </button>
+        }
+      </div>
+      @if (guiasAconteceu().length > 0) {
+        <details class="tv-guias-expansivel">
+          <summary>
+            Ver guias de “Aconteceu agora” <span>({{ guiasAconteceu().length }})</span>
+          </summary>
+          <ul class="tv-guias-lista-compacta" aria-label="Guias de “Aconteceu agora”">
+            @for (guia of guiasAconteceu(); track guia.id) {
+              <li>
+                <a [routerLink]="['/guias', guia.id]"
+                  ><span>{{ guia.titulo }}</span
+                  ><i class="fas fa-chevron-right" aria-hidden="true"></i
+                ></a>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+    } @else if (estado.tipo === 'carregando') {
+      <div class="tv-loading-row" role="status">
+        <span class="tv-dot-loader" aria-hidden="true"
+          ><span></span><span></span><span></span
+        ></span>
+        Procurando um guia…
+      </div>
+    } @else if (estado.tipo === 'erro') {
+      <div class="tv-alert tv-alert-error" role="alert">
+        <i class="fas fa-circle-exclamation mt-[2px]" aria-hidden="true"></i>
+        <span>Não foi possível buscar agora. Tente de novo.</span>
+      </div>
+    } @else {
+      <div aria-live="polite">
+        @if (estado.guias.length > 0) {
+          @let melhor = estado.guias[0];
+          <div class="space-y-3">
+            <p class="text-sm font-semibold">{{ melhor.titulo }}</p>
+            @if (melhor.primeiro_passo; as passo) {
+              <app-cartao-guia [passo]="passo" [destaque]="true">
+                <a [routerLink]="['/guias', melhor.id]" class="tv-btn tv-btn-primary tv-btn-sm">
+                  Ver o passo a passo <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
+                </a>
+              </app-cartao-guia>
+            }
+            @if (estado.guias.length > 1) {
+              <details class="tv-guias-expansivel">
+                <summary>
+                  Ver outros resultados <span>({{ estado.guias.length - 1 }})</span>
+                </summary>
+                <ul class="tv-guias-lista-compacta">
+                  @for (guia of estado.guias.slice(1); track guia.id) {
+                    <li>
+                      <a [routerLink]="['/guias', guia.id]"
+                        ><span>{{ guia.titulo }}</span
+                        ><i class="fas fa-chevron-right" aria-hidden="true"></i
+                      ></a>
+                    </li>
+                  }
+                </ul>
+              </details>
+            }
+          </div>
+        } @else {
+          <div class="tv-alert tv-alert-info">
+            <i class="fas fa-circle-info mt-[2px]" aria-hidden="true"></i>
+            <span>
+              Ainda não temos um guia para “{{ estado.termo }}”. Tente outras palavras. Se alguém
+              corre risco agora, ligue para o SAMU (192) ou os Bombeiros (193).
+            </span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Os três caminhos -->
+  <section aria-labelledby="titulo-caminhos" data-guia="guias-caminhos" class="space-y-4">
+    <h2 id="titulo-caminhos" class="sr-only">Escolha um caminho</h2>
+    <div class="grid gap-4 sm:grid-cols-3" role="group" aria-label="Filtrar guias por caminho">
+      @for (caminho of caminhos; track caminho.valor) {
+        <button
+          type="button"
+          class="tv-guias-caminho"
+          [class.tv-guias-caminho-ativo]="caminhoSelecionado() === caminho.valor"
+          [attr.aria-pressed]="caminhoSelecionado() === caminho.valor"
+          (click)="escolherCaminho(caminho.valor)"
+        >
+          <i class="fas {{ caminho.icone }}" aria-hidden="true"></i>
+          <span>{{ caminho.rotulo }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (favoritos().length > 0) {
+    <section aria-labelledby="titulo-favoritos" class="tv-card p-4 sm:p-5 space-y-3">
+      <h2 id="titulo-favoritos" class="tv-section-title flex items-center gap-2">
+        <i
+          class="fas fa-star text-base"
+          style="color: var(--color-tv-girassol)"
+          aria-hidden="true"
+        ></i>
+        Seus favoritos
+      </h2>
+      <ul class="grid gap-2 sm:grid-cols-2">
+        @for (guia of favoritos(); track guia.id) {
+          <li>
+            <a
+              tvItemSalvo
+              [routerLink]="['/guias', guia.id]"
+              [titulo]="guia.titulo"
+              [imagem]="ilustracaoDoGuia(guia)"
+            ></a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (isCurador() && rascunhos().length > 0) {
+    <section aria-labelledby="titulo-rascunhos" class="tv-card p-5 space-y-3">
+      <h2 id="titulo-rascunhos" class="tv-section-title">Meus rascunhos</h2>
+      <ul class="tv-guias-lista-compacta">
+        @for (guia of rascunhos(); track guia.id) {
+          <li class="flex items-center gap-3 flex-wrap">
+            <a [routerLink]="['/guias', guia.id, 'editar']">{{ guia.titulo }}</a>
+            <span class="tv-badge tv-badge-muted">{{ rotuloCaminho(guia.caminho) }}</span>
+            <span class="text-xs" style="color: var(--color-tv-muted-fg)"
+              >atualizado em {{ guia.atualizado_em | date: 'dd MMM' : '' : 'pt-BR' }}</span
+            >
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <!-- Lista de guias -->
+  <section aria-labelledby="titulo-lista-guias" class="space-y-4">
+    <h2 id="titulo-lista-guias" class="tv-section-title">
+      {{ caminhoSelecionado() ? rotuloCaminho(caminhoSelecionado()!) : 'Todos os guias' }}
+    </h2>
+
+    @if (carregando()) {
+      <div class="tv-loading-row">
+        <span class="tv-dot-loader" aria-hidden="true"
+          ><span></span><span></span><span></span
+        ></span>
+        Carregando guias…
+      </div>
+    } @else if (erro(); as msg) {
+      <div class="tv-alert tv-alert-error" role="alert">
+        <i class="fas fa-circle-exclamation mt-[2px]" aria-hidden="true"></i>
+        <span>{{ msg }}</span>
+        <button
+          type="button"
+          class="tv-btn tv-btn-secondary tv-btn-sm ml-auto"
+          (click)="carregar()"
+        >
+          Tentar de novo
+        </button>
+      </div>
+    } @else if (guiasFiltrados().length === 0) {
+      <div class="tv-empty tv-card">
+        <img src="/assets/girassol.svg" alt="" class="w-14" aria-hidden="true" />
+        <p class="tv-empty-title">Nenhum guia por aqui ainda</p>
+        <p class="tv-empty-desc">A curadoria do TeVejo está preparando os primeiros guias.</p>
+      </div>
+    } @else {
+      <div class="grid gap-5 md:grid-cols-2 tv-stagger">
+        @for (guia of guiasFiltrados(); track guia.id) {
+          <article class="tv-card tv-card-hover tv-guia-item group">
+            <img
+              [src]="ilustracaoDoGuia(guia)"
+              alt=""
+              aria-hidden="true"
+              width="800"
+              height="600"
+              loading="lazy"
+            />
+            <div class="p-5 flex flex-col gap-2 flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="tv-badge tv-badge-category">{{ rotuloCaminho(guia.caminho) }}</span>
+                @if (guia.foco) {
+                  <span class="tv-badge tv-badge-warning">{{ rotuloFoco(guia.foco) }}</span>
+                }
+              </div>
+              <h3 class="tv-section-title leading-snug tv-linhas-2">
+                <a [routerLink]="['/guias', guia.id]" class="tv-guia-link">{{ guia.titulo }}</a>
+              </h3>
+              <p class="text-sm tv-linhas-2 flex-1" style="color: var(--color-tv-muted-fg)">
+                {{ guia.resumo }}
+              </p>
+              <div
+                class="flex items-center gap-2 pt-2 text-xs"
+                style="color: var(--color-tv-muted-fg)"
+              >
+                <span
+                  ><i class="far fa-clone" aria-hidden="true"></i>
+                  {{ guia.total_passos }} cartões</span
+                >
+                @if (pessoais.logado()) {
+                  <button
+                    type="button"
+                    class="tv-btn tv-btn-ghost tv-btn-icone ml-auto tv-guia-favorito"
+                    (click)="alternarFavorito(guia, $event)"
+                    [attr.aria-pressed]="pessoais.ehFavorito(guia.id)"
+                    [attr.aria-label]="
+                      (pessoais.ehFavorito(guia.id) ? 'Tirar dos favoritos: ' : 'Favoritar: ') +
+                      guia.titulo
+                    "
+                  >
+                    <i
+                      [class]="pessoais.ehFavorito(guia.id) ? 'fas fa-star' : 'far fa-star'"
+                      [style.color]="
+                        pessoais.ehFavorito(guia.id) ? 'var(--color-tv-girassol)' : null
+                      "
+                      aria-hidden="true"
+                    ></i>
+                  </button>
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>

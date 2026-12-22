@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Iluminação suave de abajur, janela com cortina e interruptor.">
+  <rect width="800" height="600" fill="#F4F1FD"/>
+  <circle cx="102" cy="100" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="698" cy="150" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#E9E1F5"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(318 305) scale(1.3)"><rect x="-78" y="-109" width="156" height="173" rx="12" fill="#5AA6E1"/><path d="M0-109V64M-78-23H78" fill="none"/><path d="M-78-109H-21Q-23-48-71 19H-78ZM78-109H21Q23-48 71 19H78Z" fill="#635AE0"/></g>
+    <g transform="translate(485 374) scale(1)"><path d="M-17-92H17L56-8H-56Z" fill="#F2C14E"/><path d="M0-8V80M-49 81H49" fill="none"/><circle cx="0" cy="-95" r="6" fill="#E57373"/></g>
+    <g transform="translate(612 322) scale(0.69)"><rect x="-51" y="-68" width="102" height="136" rx="12" fill="#FFFCF7"/><rect x="-18" y="-33" width="36" height="68" rx="9" fill="#9DCFAA"/><path d="M-13 0h26" fill="none"/></g>
+  </g>
+</svg>

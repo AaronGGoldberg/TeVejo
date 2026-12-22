@@ -1,0 +1,528 @@
+{
+  "capitulos": [
+    {
+      "disciplina": "PDS Web",
+      "periodo": "Setembro e outubro de 2025",
+      "titulo": "A primeira versão começou com perguntas",
+      "paragrafos": [
+        "No início, a equipe ainda estava descobrindo como transformar uma dificuldade de casa em um sistema. Havia dúvidas antes mesmo de existir uma tela. Quem procuraria ajuda? O que poderia ser publicado? Como organizar uma conversa para que as pessoas se sentissem à vontade para participar?",
+        "Em 29 de setembro de 2025, o primeiro documento de visão deu forma a essas perguntas. O grupo partiu de entrevistas e comparou iniciativas de apoio. Aos poucos, a ideia ficou mais concreta: oferecer informação sobre autismo e um lugar para trocar experiências. Em outubro, os primeiros esboços no Figma mostraram como uma pessoa poderia chegar a um artigo ou entrar em uma comunidade.",
+        "Naquele PDS Web, o sistema era um monólito Django. Em um único projeto, Python concentrava regras, rotas e modelos, o Django renderizava as páginas com templates HTML, e CSS e JavaScript davam forma à interface. SQLite simplificava a execução local. Antes da arquitetura distribuída, a equipe precisava descobrir se os fluxos funcionavam de ponta a ponta. Criar uma comunidade e gerenciar um conteúdo foram duas formas concretas de provar isso."
+      ]
+    },
+    {
+      "disciplina": "PDS Distribuído",
+      "periodo": "14 a 28 de abril de 2026 · Iteração 2, elaboração",
+      "titulo": "Os primeiros fluxos atravessam a fronteira da API",
+      "paragrafos": [
+        "O planejamento retomou justamente os dois fluxos que já serviam de referência no PDS Web. O que antes acontecia dentro do mesmo projeto passou a ter uma fronteira explícita. A interface envia uma solicitação HTTP e a API responde com os dados ou explica o erro. Os diagramas de componentes e de dados ajudaram a definir o que cabia a cada parte.",
+        "Começou a transição do monólito para uma arquitetura distribuída, que adotou a separação de serviços como passo em direção aos microsserviços. Angular passou a concentrar a interface e Django REST Framework passou a expor a API. O PostgreSQL ganhou a responsabilidade de persistir os dados. Swagger e OpenAPI passaram a descrever os contratos, e o ORM do Django manteve a aplicação conectada aos modelos."
+      ]
+    },
+    {
+      "disciplina": "PDS Distribuído",
+      "periodo": "28 de abril a 26 de maio de 2026 · Iterações 3 e 4, construção",
+      "titulo": "Uma comunidade ganha vida",
+      "paragrafos": [
+        "Abrir uma comunidade era só o começo. Na iteração 3, o planejamento encadeou cadastro, login, consentimento, participação e postagem. O termo registra o aceite. O JWT identifica quem está navegando, e o backend valida se a pessoa pode participar ou publicar.",
+        "Na iteração 4, as discussões públicas e os conteúdos educativos ampliaram os caminhos de leitura. Com mais gente participando, o projeto também passou a tratar moderação e denúncias no planejamento. A mesma separação entre tela e API permitia acrescentar novos fluxos mantendo as responsabilidades de conviventes, moderadores e curadores."
+      ]
+    },
+    {
+      "disciplina": "PDS Distribuído",
+      "periodo": "26 de maio a 7 de julho de 2026 · Iterações 5 a 7, planejamento",
+      "titulo": "Da conversa aos encontros",
+      "paragrafos": [
+        "O planejamento da iteração 5 reuniu encontros, presença, interação com postagens e denúncias de conteúdo. A iteração 6 trouxe para a pauta o gerenciamento de comunidades, a edição do perfil e o mapa de serviços de saúde. A iteração 7 reservou espaço para entrega e documentação, antes do encerramento do semestre.",
+        "Essa sequência aponta prioridades do período. A entrega de cada funcionalidade seguiu seu próprio andamento. O relatório do PDS Corporativo, meses depois, mostra que registrar presença em encontros ainda foi replanejado. É um exemplo de como a equipe atravessou as disciplinas com o mesmo produto e um backlog em evolução."
+      ]
+    },
+    {
+      "disciplina": "PDS Corporativo",
+      "periodo": "8 a 22 de outubro de 2026 · Iteração 5 do relatório corporativo",
+      "titulo": "O produto cresce e as prioridades ficam mais claras",
+      "paragrafos": [
+        "O relatório desta iteração registra criar e consultar encontros, curtir, comentar e denunciar postagens, editar perfil e gerenciar comunidades. Também registra a decisão de mover o registro de presença para a próxima iteração e manter o tratamento de dados sensíveis entre os riscos prioritários.",
+        "A inspeção EURECA encontrou 133 incidências, 29 de gravidade alta. Perder um texto ao fechar uma janela ou executar uma ação de moderação sem confirmação são exemplos do que a equipe precisou enxergar do ponto de vista de quem usa o site. As sessões de avaliação empírica deram mais contexto a esses achados."
+      ]
+    },
+    {
+      "disciplina": "PDS Corporativo",
+      "periodo": "Outubro a dezembro de 2026 · Evolução e entrega",
+      "titulo": "As melhorias ganham forma e chegam ao ar",
+      "paragrafos": [
+        "O Gui e a Central de Ajuda passaram a orientar quem chega pela primeira vez. A equipe acrescentou ajustes de contraste, texto e animações, além de VLibras e leitura em voz alta. Os Guias e Rotinas Visuais levaram os conteúdos para situações do dia a dia. O mapa, com Leaflet e OpenStreetMap, passou por revisões para facilitar a busca de serviços.",
+        "A cada versão, os testes do Django e do Vitest conferem partes do sistema, e o Playwright percorre fluxos completos no navegador. SonarQube Cloud e Locust entraram nas atividades de qualidade e desempenho. Em produção, a separação entre frontend, API e banco também aparece na publicação. Docker empacota os componentes, GitHub Actions executa o pipeline e o Azure Container Apps recebe as novas revisões."
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "nome": "Planejamento e design",
+      "cor": "violeta",
+      "itens": [
+        {
+          "nome": "Figma",
+          "descricao": "Protótipos e jornadas.",
+          "icone": "figma",
+          "sigla": "F"
+        },
+        {
+          "nome": "Astah UML",
+          "descricao": "Diagramas de classes e sequência.",
+          "icone": "",
+          "sigla": "AU"
+        },
+        {
+          "nome": "draw.io",
+          "descricao": "Diagramas de dados e arquitetura.",
+          "icone": "diagramsdotnet",
+          "sigla": "D"
+        },
+        {
+          "nome": "Git",
+          "descricao": "Histórico de alterações.",
+          "icone": "git",
+          "sigla": "G"
+        },
+        {
+          "nome": "GitHub",
+          "descricao": "Issues, branches e revisão.",
+          "icone": "github",
+          "sigla": "G"
+        },
+        {
+          "nome": "Discord",
+          "descricao": "Reuniões da equipe.",
+          "icone": "discord",
+          "sigla": "D"
+        },
+        {
+          "nome": "WhatsApp",
+          "descricao": "Comunicação do dia a dia.",
+          "icone": "whatsapp",
+          "sigla": "W"
+        }
+      ]
+    },
+    {
+      "nome": "Interface",
+      "cor": "azul",
+      "itens": [
+        {
+          "nome": "HTML",
+          "descricao": "Estrutura e semântica das páginas.",
+          "icone": "html5",
+          "sigla": "H"
+        },
+        {
+          "nome": "CSS",
+          "descricao": "Estilo e adaptação a telas.",
+          "icone": "css",
+          "sigla": "C"
+        },
+        {
+          "nome": "JavaScript",
+          "descricao": "Comportamento no navegador.",
+          "icone": "javascript",
+          "sigla": "J"
+        },
+        {
+          "nome": "TypeScript",
+          "descricao": "Tipagem da aplicação.",
+          "icone": "typescript",
+          "sigla": "T"
+        },
+        {
+          "nome": "Angular",
+          "descricao": "Componentes, formulários e rotas.",
+          "icone": "angular",
+          "sigla": "A"
+        },
+        {
+          "nome": "RxJS",
+          "descricao": "Fluxos assíncronos.",
+          "icone": "reactivex",
+          "sigla": "R"
+        },
+        {
+          "nome": "Tailwind CSS",
+          "descricao": "Estilos utilitários.",
+          "icone": "tailwindcss",
+          "sigla": "TC"
+        },
+        {
+          "nome": "PostCSS",
+          "descricao": "Processamento de CSS.",
+          "icone": "postcss",
+          "sigla": "P"
+        },
+        {
+          "nome": "Autoprefixer",
+          "descricao": "Prefixos de compatibilidade CSS.",
+          "icone": "autoprefixer",
+          "sigla": "A"
+        },
+        {
+          "nome": "Bulma",
+          "descricao": "Estilos em versões anteriores.",
+          "icone": "bulma",
+          "sigla": "B"
+        },
+        {
+          "nome": "Tiptap",
+          "descricao": "Editor de texto rico.",
+          "icone": "",
+          "sigla": "T"
+        },
+        {
+          "nome": "ProseMirror",
+          "descricao": "Modelo e edição do texto rico.",
+          "icone": "prosemirror",
+          "sigla": "P"
+        }
+      ]
+    },
+    {
+      "nome": "Mapa e acessibilidade",
+      "cor": "verde",
+      "itens": [
+        {
+          "nome": "Leaflet",
+          "descricao": "Interface interativa do mapa.",
+          "icone": "leaflet",
+          "sigla": "L"
+        },
+        {
+          "nome": "OpenStreetMap",
+          "descricao": "Dados geográficos e pontos de interesse.",
+          "icone": "openstreetmap",
+          "sigla": "O"
+        },
+        {
+          "nome": "Photon",
+          "descricao": "Busca de endereços e bairros.",
+          "icone": "",
+          "sigla": "P"
+        },
+        {
+          "nome": "Nominatim",
+          "descricao": "Busca geográfica baseada em OSM.",
+          "icone": "",
+          "sigla": "N"
+        },
+        {
+          "nome": "VLibras",
+          "descricao": "Tradução de trechos para Libras.",
+          "icone": "",
+          "sigla": "V"
+        },
+        {
+          "nome": "Web Speech API",
+          "descricao": "Leitura de texto no navegador.",
+          "icone": "",
+          "sigla": "WS"
+        }
+      ]
+    },
+    {
+      "nome": "API e dados",
+      "cor": "violeta",
+      "itens": [
+        {
+          "nome": "Python",
+          "descricao": "Linguagem do backend.",
+          "icone": "python",
+          "sigla": "P"
+        },
+        {
+          "nome": "Django",
+          "descricao": "Modelos, administração e regras.",
+          "icone": "django",
+          "sigla": "D"
+        },
+        {
+          "nome": "Django REST Framework",
+          "descricao": "Endpoints e serializers.",
+          "icone": "",
+          "sigla": "DR"
+        },
+        {
+          "nome": "Django ORM e migrações",
+          "descricao": "Consultas e evolução do banco.",
+          "icone": "",
+          "sigla": "DO"
+        },
+        {
+          "nome": "Django Filter",
+          "descricao": "Filtros apresentados no PDS.",
+          "icone": "",
+          "sigla": "DF"
+        },
+        {
+          "nome": "PostgreSQL",
+          "descricao": "Banco principal.",
+          "icone": "postgresql",
+          "sigla": "P"
+        },
+        {
+          "nome": "Psycopg",
+          "descricao": "Driver Python do PostgreSQL.",
+          "icone": "",
+          "sigla": "P"
+        },
+        {
+          "nome": "SQLite",
+          "descricao": "Banco para execução local.",
+          "icone": "sqlite",
+          "sigla": "S"
+        },
+        {
+          "nome": "Simple JWT",
+          "descricao": "Tokens de acesso e renovação.",
+          "icone": "jsonwebtokens",
+          "sigla": "SJ"
+        },
+        {
+          "nome": "Django Axes",
+          "descricao": "Controle de tentativas de login.",
+          "icone": "",
+          "sigla": "DA"
+        },
+        {
+          "nome": "Google Identity Services",
+          "descricao": "Entrada com conta Google.",
+          "icone": "google-icon",
+          "sigla": "GI"
+        },
+        {
+          "nome": "drf-spectacular",
+          "descricao": "Geração do esquema da API.",
+          "icone": "",
+          "sigla": "D"
+        },
+        {
+          "nome": "OpenAPI",
+          "descricao": "Formato de descrição da API.",
+          "icone": "openapiinitiative",
+          "sigla": "O"
+        },
+        {
+          "nome": "Swagger",
+          "descricao": "Interface interativa da documentação.",
+          "icone": "swagger",
+          "sigla": "S"
+        },
+        {
+          "nome": "REST Client",
+          "descricao": "Experimentação de chamadas HTTP.",
+          "icone": "",
+          "sigla": "RC"
+        },
+        {
+          "nome": "Pillow",
+          "descricao": "Processamento de imagens.",
+          "icone": "",
+          "sigla": "P"
+        },
+        {
+          "nome": "Requests",
+          "descricao": "Chamadas HTTP em Python.",
+          "icone": "",
+          "sigla": "R"
+        },
+        {
+          "nome": "django-cors-headers",
+          "descricao": "Cabeçalhos entre origens.",
+          "icone": "",
+          "sigla": "D"
+        },
+        {
+          "nome": "WhiteNoise",
+          "descricao": "Arquivos estáticos do backend.",
+          "icone": "",
+          "sigla": "W"
+        }
+      ]
+    },
+    {
+      "nome": "Testes e qualidade",
+      "cor": "laranja",
+      "itens": [
+        {
+          "nome": "Django TestCase",
+          "descricao": "Testes do backend e da API.",
+          "icone": "",
+          "sigla": "DT"
+        },
+        {
+          "nome": "coverage.py",
+          "descricao": "Cobertura Python.",
+          "icone": "",
+          "sigla": "C"
+        },
+        {
+          "nome": "Vitest",
+          "descricao": "Testes do frontend.",
+          "icone": "vitest",
+          "sigla": "V"
+        },
+        {
+          "nome": "jsdom",
+          "descricao": "DOM simulado nos testes.",
+          "icone": "",
+          "sigla": "J"
+        },
+        {
+          "nome": "V8",
+          "descricao": "Cobertura dos testes JavaScript.",
+          "icone": "v8",
+          "sigla": "V"
+        },
+        {
+          "nome": "Playwright",
+          "descricao": "Testes ponta a ponta.",
+          "icone": "playwright",
+          "sigla": "P"
+        },
+        {
+          "nome": "Chromium",
+          "descricao": "Navegador dos testes E2E.",
+          "icone": "",
+          "sigla": "C"
+        },
+        {
+          "nome": "SonarQube Cloud",
+          "descricao": "Análise estática de código.",
+          "icone": "sonarqubecloud",
+          "sigla": "SC"
+        },
+        {
+          "nome": "Locust",
+          "descricao": "Simulação de carga.",
+          "icone": "locust",
+          "sigla": "L"
+        },
+        {
+          "nome": "Lista EURECA",
+          "descricao": "Inspeção de usabilidade.",
+          "icone": "",
+          "sigla": "LE"
+        },
+        {
+          "nome": "ESLint",
+          "descricao": "Análise do código TypeScript.",
+          "icone": "eslint",
+          "sigla": "E"
+        },
+        {
+          "nome": "Prettier",
+          "descricao": "Formatação consistente.",
+          "icone": "prettier",
+          "sigla": "P"
+        },
+        {
+          "nome": "npm audit",
+          "descricao": "Auditoria de dependências.",
+          "icone": "npm",
+          "sigla": "NA"
+        }
+      ]
+    },
+    {
+      "nome": "Execução e publicação",
+      "cor": "azul",
+      "itens": [
+        {
+          "nome": "Node.js",
+          "descricao": "Execução das ferramentas frontend.",
+          "icone": "nodejs",
+          "sigla": "N"
+        },
+        {
+          "nome": "npm",
+          "descricao": "Dependências e scripts.",
+          "icone": "npm",
+          "sigla": "N"
+        },
+        {
+          "nome": "Angular CLI",
+          "descricao": "Servidor local e compilação.",
+          "icone": "angular",
+          "sigla": "AC"
+        },
+        {
+          "nome": "Gunicorn",
+          "descricao": "Servidor da aplicação Django.",
+          "icone": "gunicorn",
+          "sigla": "G"
+        },
+        {
+          "nome": "nginx",
+          "descricao": "Site estático e proxy reverso.",
+          "icone": "nginx",
+          "sigla": "N"
+        },
+        {
+          "nome": "Docker",
+          "descricao": "Empacotamento em imagens.",
+          "icone": "docker",
+          "sigla": "D"
+        },
+        {
+          "nome": "Docker Compose",
+          "descricao": "Orquestração local de containers.",
+          "icone": "docker",
+          "sigla": "DC"
+        },
+        {
+          "nome": "GitHub Actions",
+          "descricao": "Integração e entrega contínuas.",
+          "icone": "githubactions",
+          "sigla": "GA"
+        },
+        {
+          "nome": "Docker Hub",
+          "descricao": "Registro das imagens.",
+          "icone": "docker",
+          "sigla": "DH"
+        },
+        {
+          "nome": "Azure Container Apps",
+          "descricao": "Hospedagem da aplicação atual.",
+          "icone": "azure",
+          "sigla": "AC"
+        },
+        {
+          "nome": "OpenID Connect",
+          "descricao": "Autenticação do pipeline na Azure.",
+          "icone": "openid",
+          "sigla": "OC"
+        },
+        {
+          "nome": "Render",
+          "descricao": "Hospedagem registrada em uma fase inicial.",
+          "icone": "render",
+          "sigla": "R"
+        },
+        {
+          "nome": "AWS",
+          "descricao": "Infraestrutura usada em uma fase anterior.",
+          "icone": "aws",
+          "sigla": "A"
+        },
+        {
+          "nome": "Azure App Service",
+          "descricao": "Destino documentado em fase anterior.",
+          "icone": "azure",
+          "sigla": "AA"
+        }
+      ]
+    }
+  ],
+  "conclusao": [
+    "Quando abrimos os primeiros arquivos do Django, ainda estávamos descobrindo como transformar as dúvidas de casa em um projeto. Ao longo de um ano e meio, cada disciplina nos trouxe um jeito novo de trabalhar com a mesma preocupação: como ajudar quem convive com o autismo a se sentir mais preparado e menos sozinho?",
+    "Hoje, essa ajuda pode começar com um guia que alguém abre antes de sair de casa ou com uma conversa em que uma família consegue, pela primeira vez, explicar do que precisa. Foi para tornar momentos assim possíveis que construímos o TeVejo. E é pensando em quem ainda vai chegar que fica a pergunta:"
+  ],
+  "pergunta_final": "Qual é o próximo passo que podemos dar para que essa pessoa encontre aqui o apoio que veio buscar?"
+}

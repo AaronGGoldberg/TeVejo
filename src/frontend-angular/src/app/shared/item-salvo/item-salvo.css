@@ -1,0 +1,48 @@
+:host {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--color-tv-border);
+  border-radius: 0.75rem;
+  background: var(--color-tv-card);
+  color: var(--color-tv-foreground);
+  font-size: 0.925rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+:host:hover,
+:host:focus-visible {
+  background: var(
+    --fundo-tom,
+    color-mix(in srgb, var(--color-tv-primary) 9%, var(--color-tv-card))
+  );
+  color: var(--color-tv-foreground);
+  text-decoration: none;
+}
+
+.miniatura {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(
+    --fundo-tom,
+    color-mix(in srgb, var(--color-tv-primary) 9%, var(--color-tv-card))
+  );
+  color: var(--tom, var(--color-tv-primary-ink));
+}
+.miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.seta {
+  color: var(--color-tv-muted-fg);
+  font-size: 0.7rem;
+}

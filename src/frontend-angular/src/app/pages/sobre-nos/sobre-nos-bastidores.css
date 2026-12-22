@@ -1,0 +1,336 @@
+.foto-gatilho {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.foto-gatilho:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -6px;
+}
+.gui-voando {
+  position: fixed;
+  z-index: 95;
+  top: 79vh;
+  left: 82vw;
+  width: clamp(3.75rem, 11vw, 6.5rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  padding: 0.3rem;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #faf2fc;
+  box-shadow: 0 0.35rem 1rem #30245440;
+  cursor: pointer;
+}
+.gui-voando img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gui-voando:focus-visible {
+  outline: 3px solid #6151b9;
+  outline-offset: 3px;
+}
+
+.foto-equipe::after,
+.foto-equipe figcaption {
+  pointer-events: none;
+}
+.abertura-texto {
+  pointer-events: none;
+}
+.bastidores {
+  width: min(51.25rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  margin: auto;
+  color: var(--color-tv-text, CanvasText);
+  background: var(--color-tv-card, Canvas);
+  border: 1px solid var(--color-tv-border, #d8dfec);
+  border-radius: 1.25rem;
+  box-shadow: var(--tv-shadow-lg, 0 1rem 3rem #0003);
+}
+.bastidores[open] {
+  display: flex;
+  flex-direction: column;
+}
+.bastidores::backdrop {
+  background: rgb(18 18 20 / 55%);
+}
+.bastidores-cabecalho,
+.bastidores-conteudo,
+.bastidores-rodape {
+  padding: clamp(1rem, 4vw, 2rem);
+}
+.bastidores-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--tv-gradiente-suave, #eee9fa);
+  border-bottom: 1px solid var(--tv-border-blue, #d8dfec);
+}
+.bastidores-cabecalho img {
+  flex: 0 0 auto;
+  width: clamp(3rem, 10vw, 5.5rem);
+  height: auto;
+}
+.bastidores-cabecalho h2 {
+  margin: 0;
+}
+.bastidores-conteudo {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bastidores-etapas {
+  display: grid;
+  gap: 1.25rem;
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+}
+.bastidores-etapas li {
+  padding-inline-start: 0.45rem;
+}
+.bastidores-etapas h3 {
+  font-weight: 750;
+  margin-bottom: 0.25rem;
+}
+.bastidores-rodape {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--tv-border-blue, #d8dfec);
+}
+
+.bastidores[data-etapa='premio'] {
+  width: min(29rem, calc(100% - 2rem));
+}
+.bastidores[data-etapa='premio'] > :not(.gui-premio),
+.bastidores[data-etapa='historia'] > .gui-premio {
+  display: none;
+}
+.gui-premio {
+  padding: clamp(1rem, 5vw, 2rem);
+  text-align: center;
+}
+.gui-premio img {
+  display: block;
+  margin: 0 auto;
+}
+.gui-premio h2 {
+  position: relative;
+  margin: 0.75rem 0 1.25rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid #6c509f;
+  border-radius: 1.4rem;
+  background: #f8edff;
+  color: #302454;
+  font-size: clamp(1.2rem, 4vw, 1.55rem);
+}
+.gui-premio h2::before {
+  content: '';
+  position: absolute;
+  width: 0.9rem;
+  height: 0.9rem;
+  top: -0.55rem;
+  left: calc(50% - 0.45rem);
+  transform: rotate(45deg);
+  border-top: 2px solid #6c509f;
+  border-left: 2px solid #6c509f;
+  background: #f8edff;
+}
+.bastidores-etapas p + p {
+  margin-top: 0.65rem;
+}
+.bastidores-stack {
+  border-top: 1px solid var(--tv-border-blue, #d8dfec);
+  margin-top: 1.75rem;
+  padding-top: 1.4rem;
+}
+.bastidores-stack-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin-top: 0.85rem;
+}
+.bastidores-stack-grade section {
+  border: 1px solid var(--tv-border-blue, #d8dfec);
+  border-radius: 0.8rem;
+  padding: 0.9rem;
+}
+.bastidores-stack h3,
+.bastidores-stack h4,
+.bastidores-stack dt {
+  font-weight: 750;
+}
+.bastidores-stack h3 {
+  font-size: 1.35rem;
+}
+.bastidores-stack dt {
+  margin-top: 0.6rem;
+}
+.bastidores-stack dd {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+/* O retângulo de origem é a foto no momento da sétima interação. */
+.foto-gatilho:disabled {
+  cursor: default;
+}
+.gui-voando[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes gui-sobrevoar {
+    0%,
+    100% {
+      left: 18vw;
+      top: 18vh;
+      transform: translate(-50%, -50%);
+    }
+    12% {
+      left: 78vw;
+      top: 13vh;
+      transform: translate(-50%, -50%) rotate(18deg);
+    }
+    26% {
+      left: 88vw;
+      top: 64vh;
+      transform: translate(-50%, -50%) rotate(7deg);
+    }
+    38% {
+      left: 56vw;
+      top: 39vh;
+      transform: translate(-50%, -50%) rotate(-17deg);
+    }
+    52% {
+      left: 15vw;
+      top: 84vh;
+      transform: translate(-50%, -50%) rotate(-12deg);
+    }
+    68% {
+      left: 77vw;
+      top: 83vh;
+      transform: translate(-50%, -50%) rotate(10deg);
+    }
+    80% {
+      left: 36vw;
+      top: 25vh;
+      transform: translate(-50%, -50%) rotate(-18deg);
+    }
+    92% {
+      left: 17vw;
+      top: 55vh;
+      transform: translate(-50%, -50%) rotate(8deg);
+    }
+  }
+}
+.bastidores-etapas {
+  list-style: none;
+  padding-inline-start: 0;
+}
+.bastidores-etapas li {
+  border-inline-start: 2px solid var(--tv-border-blue, #ded3ee);
+  padding: 0.2rem 0 0.65rem 1rem;
+}
+.bastidores-disciplina {
+  color: var(--color-tv-primary-ink, #574294);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.bastidores-categoria {
+  --fundo-icone: #eee5fa;
+  --texto-icone: #442b6a;
+  margin-top: 1.15rem;
+}
+.bastidores-categoria[data-cor='azul'] {
+  --fundo-icone: #e3effb;
+  --texto-icone: #234c78;
+}
+.bastidores-categoria[data-cor='verde'] {
+  --fundo-icone: #e3f3e8;
+  --texto-icone: #276048;
+}
+.bastidores-categoria[data-cor='laranja'] {
+  --fundo-icone: #faeddf;
+  --texto-icone: #693e26;
+}
+.bastidores-stack-grade {
+  margin-top: 0.45rem;
+  gap: 0.55rem;
+}
+.bastidores-ferramenta {
+  display: flex;
+  align-items: center;
+  gap: 0.68rem;
+  padding: 0.64rem;
+  border: 1px solid var(--tv-border-blue, #ded3ee);
+  border-radius: 0.75rem;
+}
+.bastidores-ferramenta h5 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.bastidores-ferramenta p {
+  margin: 0.12rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.bastidores-icone {
+  display: grid;
+  place-items: center;
+  place-self: start;
+  width: 2.15rem;
+  height: 2.15rem;
+  flex: 0 0 2.15rem;
+  border-radius: 0.56rem;
+  background: var(--fundo-icone);
+  color: var(--texto-icone);
+  font-size: 0.7rem;
+  font-weight: 850;
+}
+.bastidores-icone img {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
+.bastidores-conclusao {
+  border-inline-start: 0.26rem solid var(--color-tv-primary, #7861b4);
+  background: var(--tv-gradiente-suave, #f4effa);
+  border-radius: 0.5rem 1rem 1rem 0.5rem;
+  margin-top: 1.6rem;
+  padding: 1.1rem;
+}
+.bastidores-conclusao h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.25rem;
+}
+.bastidores-conclusao p + p {
+  margin-top: 0.6rem;
+}
+
+.bastidores-periodo {
+  font-size: 0.82rem;
+  font-weight: 650;
+  margin-bottom: 0.3rem;
+}
+.bastidores-etapas .bastidores-disciplina + .bastidores-periodo {
+  margin-top: 0.12rem;
+}
+.bastidores-stack-intro {
+  background: #f4eef8;
+  color: #37284f;
+  border: 1px solid var(--tv-border-blue, #d8dfec);
+  border-radius: 0.9rem;
+  padding: 0.95rem 1rem;
+}
+.bastidores-pergunta {
+  font-size: 1.12rem;
+  line-height: 1.45;
+}
+.bastidores-stack-intro p {
+  margin: 0.35rem 0 0;
+}

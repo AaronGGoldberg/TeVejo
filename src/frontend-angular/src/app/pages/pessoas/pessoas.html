@@ -1,0 +1,130 @@
+<section class="max-w-5xl mx-auto space-y-6">
+  <div>
+    <h1 class="tv-page-title">Pessoas</h1>
+    <p class="tv-page-subtitle pt-2">
+      Área dos administradores do TeVejo: quem foi denunciado aparece primeiro.
+    </p>
+  </div>
+  <form (ngSubmit)="buscar()" class="flex flex-wrap items-end gap-3">
+    <div class="flex-1 min-w-48">
+      <label for="busca-pessoa" class="tv-label">Buscar pelo nome</label>
+      <input id="busca-pessoa" class="tv-input" type="search" name="busca" [(ngModel)]="busca" />
+    </div>
+    <button class="tv-btn tv-btn-primary" type="submit">Buscar</button>
+    <button
+      class="tv-btn"
+      type="button"
+      [class.tv-btn-primary]="soDenunciadas"
+      [class.tv-btn-secondary]="!soDenunciadas"
+      [attr.aria-pressed]="soDenunciadas"
+      (click)="alternarDenunciadas()"
+    >
+      <i class="far fa-flag" aria-hidden="true"></i> Só denunciadas
+    </button>
+  </form>
+  @if (estado(); as e) {
+    @switch (e.tipo) {
+      @case ('carregando') {
+        <p role="status">Carregando pessoas…</p>
+      }
+      @case ('erro') {
+        <p role="alert">Não foi possível carregar a lista de pessoas.</p>
+        <button class="tv-btn tv-btn-secondary" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+        <a routerLink="/pessoas" class="tv-btn tv-btn-ghost">Voltar ao início da lista</a>
+      }
+      @case ('lista') {
+        @if (e.dados.count) {
+          <p role="status">
+            {{ e.dados.count }}
+            {{ e.dados.count === 1 ? 'pessoa encontrada' : 'pessoas encontradas' }}
+          </p>
+        }
+        <ul class="grid gap-4 sm:grid-cols-2">
+          @for (p of e.dados.results; track p.id) {
+            <li class="tv-card p-4 flex items-start gap-3">
+              <a
+                [routerLink]="['/pessoas', p.id]"
+                queryParamsHandling="preserve"
+                class="tv-link-perfil-avatar shrink-0 rounded-full"
+                [attr.aria-label]="'Ver o perfil de ' + p.nome"
+              >
+                @if (fotos.usar(p.foto); as foto) {
+                  <img
+                    [src]="foto"
+                    (error)="fotos.marcarFalha(foto)"
+                    alt=""
+                    class="size-12 rounded-full object-cover"
+                  />
+                } @else {
+                  <span aria-hidden="true" class="tv-avatar size-12 shrink-0">{{
+                    p.nome | iniciais
+                  }}</span>
+                }
+              </a>
+              <div class="min-w-0">
+                <a
+                  class="tv-link-perfil font-semibold break-words"
+                  [routerLink]="['/pessoas', p.id]"
+                  queryParamsHandling="preserve"
+                  >{{ p.nome }}</a
+                >
+                <div class="flex flex-wrap gap-1.5 my-1">
+                  @if (p.denuncias_pendentes) {
+                    <span class="tv-badge tv-badge-danger">
+                      {{ p.denuncias_pendentes }}
+                      {{
+                        p.denuncias_pendentes === 1 ? 'denúncia pendente' : 'denúncias pendentes'
+                      }}
+                    </span>
+                  }
+                  @if (p.situacao === 'banida') {
+                    <span class="tv-badge tv-badge-danger">Banida</span>
+                  }
+                  @if (p.situacao === 'restrita') {
+                    <span class="tv-badge tv-badge-warning">Restrita</span>
+                  }
+                </div>
+                <p class="text-sm line-clamp-2 break-words">
+                  {{ (p.biografia | textoSimples) || 'Biografia não informada.' }}
+                </p>
+              </div>
+            </li>
+          } @empty {
+            <li role="status">Nenhuma pessoa encontrada.</li>
+          }
+        </ul>
+        @if (e.dados.previous || e.dados.next) {
+          <nav aria-label="Paginação de pessoas" class="flex items-center gap-4">
+            @if (e.dados.previous) {
+              <a
+                routerLink="/pessoas"
+                [queryParams]="{
+                  busca: e.busca || null,
+                  denunciadas: e.denunciadas ? 1 : null,
+                  pagina: e.pagina - 1,
+                }"
+                class="tv-btn tv-btn-secondary"
+                >Anterior</a
+              >
+            }
+            <span>Página {{ e.pagina }}</span>
+            @if (e.dados.next) {
+              <a
+                routerLink="/pessoas"
+                [queryParams]="{
+                  busca: e.busca || null,
+                  denunciadas: e.denunciadas ? 1 : null,
+                  pagina: e.pagina + 1,
+                }"
+                class="tv-btn tv-btn-secondary"
+                >Próxima</a
+              >
+            }
+          </nav>
+        }
+      }
+    }
+  }
+</section>

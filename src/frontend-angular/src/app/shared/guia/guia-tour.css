@@ -1,0 +1,42 @@
+.tv-guia-destaque,
+.tv-guia-balao {
+  animation: none;
+  transition: none;
+}
+
+.tv-guia-balao {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tv-guia-balao.tv-guia-pronto {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tv-guia-miolo {
+  position: relative;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tv-guia-progresso {
+  height: 0.375rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--tv-border-blue);
+}
+
+.tv-guia-progresso span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-tv-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host-context(html:not([data-tv-movimento='reduzido'])) .tv-guia-balao.tv-guia-pronto {
+    transition: opacity 160ms ease-out;
+  }
+}

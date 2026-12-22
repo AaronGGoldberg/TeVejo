@@ -1,0 +1,104 @@
+name: CI/CD Frontend - Docker Hub
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'chore/**'
+      - 'test/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  frontend-pipeline:
+    name: Build, Test e Push no Docker Hub
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/frontend-angular
+
+    steps:
+      - name: 1. Checkout do código
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: src/frontend-angular/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: 3. Auditoria de segurança (NPM Audit)
+        run: npm run audit
+
+      - name: 4. Verificação de formatação (Prettier)
+        run: npx prettier --check .
+
+      - name: 5. Execução de testes automatizados
+        run: npm run test -- --watch=false
+        env:
+          CI: true
+
+      - name: 6. Execução de build do software (Frontend)
+        run: npm run build
+
+      - name: 7. Autenticação no Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: 8. Build da imagem Docker (Ambiente)
+        run: |
+          docker build \
+            -t ${{ secrets.DOCKERHUB_USERNAME }}/tevejo-frontend:latest \
+            -t ${{ secrets.DOCKERHUB_USERNAME }}/tevejo-frontend:${{ github.sha }} .
+
+      - name: 9. Push da imagem para o Docker Hub
+        run: |
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/tevejo-frontend:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/tevejo-frontend:${{ github.sha }}
+  # CD: aplica no cluster Kubernetes a imagem publicada acima (tag = hash do commit).
+  deploy:
+    name: Deploy no Kubernetes (CD)
+    runs-on: self-hosted   # runner na máquina do cluster (a API do K3s não fica exposta na internet)
+    needs: frontend-pipeline
+    # Só roda onde houver cluster e runner ligados: crie a variável de repositório DEPLOY_K8S = true.
+    # Sem ela o job é pulado, em vez de ficar na fila esperando um runner.
+    if: vars.DEPLOY_K8S == 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+    concurrency: deploy-frontend
+    env:
+      FRONTEND_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/tevejo-frontend:${{ github.sha }}
+
+    steps:
+      - name: 1. Checkout do código (manifestos versionados)
+        uses: actions/checkout@v4
+
+      - name: 2. Instalar kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: 3. Acesso ao cluster (kubeconfig vem de GitHub Secret)
+        run: |
+          # Arquivo temporário do job (não sobrescreve o ~/.kube/config do runner).
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > "$RUNNER_TEMP/kubeconfig"
+          chmod 600 "$RUNNER_TEMP/kubeconfig"
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+          export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          kubectl -n tevejo get pods
+
+      - name: 4. Aplicar manifestos do frontend com a imagem nova
+        run: |
+          kubectl apply -f infra/k8s/frontend/service.yaml
+          envsubst '${FRONTEND_IMAGE}' < infra/k8s/frontend/deployment.yaml | kubectl apply -f -
+
+      - name: 5. Verificar o resultado da implantação
+        run: |
+          kubectl -n tevejo rollout status deployment/frontend --timeout=240s
+          kubectl -n tevejo get pods -o wide
+          kubectl -n tevejo get svc
