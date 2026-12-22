@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Convite sobre um envelope ao lado de balões coloridos.">
+  <rect width="800" height="600" fill="#FFF6E6"/>
+  <circle cx="102" cy="100" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="698" cy="150" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#F5E0B4"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(334 322) scale(1.55)"><rect x="-101" y="-31" width="202" height="115" rx="13" fill="#F2C14E"/><path d="M-99-22L0 44 99-22" fill="none"/><rect x="-75" y="-121" width="150" height="116" rx="10" fill="#FFFCF7"/><circle cx="0" cy="-86" r="18" fill="#E57373"/><path d="M-47 -48h94" fill="none"/><path d="M-32 -28h64" fill="none"/></g>
+    <g transform="translate(592 275) scale(1.22)"><path d="M-48 -5Q-48 36 0 74" fill="none"/><ellipse cx="-48" cy="-41" rx="35" ry="44" fill="#E57373"/><path d="M45 4Q45 36 0 74" fill="none"/><ellipse cx="45" cy="-32" rx="35" ry="44" fill="#5AA6E1"/><path d="M0 -66Q0 36 0 74" fill="none"/><ellipse cx="0" cy="-102" rx="35" ry="44" fill="#F2C14E"/></g>
+  </g>
+</svg>

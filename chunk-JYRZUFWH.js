@@ -1,0 +1,1 @@
+import{R as t,ma as r}from"./chunk-SMDOGPUR.js";var i=class a{quebradas=r(new Set);usar(e){return e?this.quebradas().has(e)?null:e:null}marcarFalha(e){!e||this.quebradas().has(e)||this.quebradas.update(n=>new Set(n).add(e))}static \u0275fac=function(n){return new(n||a)};static \u0275prov=t({token:a,factory:a.\u0275fac,providedIn:"root"})};export{i as a};

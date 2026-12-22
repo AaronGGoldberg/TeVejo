@@ -1,0 +1,47 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #121214;
+  background: #fffcf7;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  line-height: 1.5;
+}
+
+p {
+  margin: 0;
+}
+
+#trecho {
+  border-inline-start: 2px solid #4a42c4;
+  margin: 1rem 0 0;
+  padding-inline-start: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+#trecho:empty {
+  display: none;
+}
+
+:root,
+body {
+  background: transparent;
+  overflow: hidden;
+}
+body:not(.vlibras-aberto) main {
+  visibility: hidden;
+}
+
+/* Cartão próprio: o texto fica legível sobre qualquer tema da página. */
+main {
+  margin: 0.5rem 3.5rem 0 0.5rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: #fffcf7;
+  box-shadow: 0 6px 20px -10px rgba(18, 18, 20, 0.45);
+}

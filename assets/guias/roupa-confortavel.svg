@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Camiseta de tecido macio e etiqueta ao lado de uma janela ensolarada.">
+  <rect width="800" height="600" fill="#EEF7EF"/>
+  <circle cx="102" cy="100" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="698" cy="150" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#CDE8D4"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(349 340) scale(1.55)"><path d="M-30-116L-70-97-99-58-65-34-45-55V42H45V-55L65-34 99-58 70-97 30-116Q0-84-30-116Z" fill="#E57373"/></g>
+    <g transform="translate(590 391) scale(0.86)"><path d="M-61-26L-28-64H62V50H-28L-61 13Z" fill="#F2C14E"/><circle cx="-31" cy="-7" r="8" fill="#FFFCF7"/><path d="M-5 -7h43" fill="none"/></g>
+    <g transform="translate(604 183) scale(0.88)"><circle cx="0" cy="-24" r="37" fill="#F2C14E"/><path d="M0-86V-73M0 25V44M-64-24H-48M48-24H64M-45-69L-34-58M34 10L46 22M46-69L34-58M-34 10L-46 22" fill="none"/></g>
+  </g>
+</svg>

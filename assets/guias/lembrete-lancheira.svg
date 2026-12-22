@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Lancheira fechada e quadro com itens marcados.">
+  <rect width="800" height="600" fill="#EEF7EF"/>
+  <circle cx="102" cy="100" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="698" cy="150" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#CDE8D4"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(263 367) scale(1.1)"><rect x="-115" y="-68" width="230" height="125" rx="28" fill="#F2C14E"/><rect x="-91" y="-47" width="182" height="75" rx="20" fill="#FFFCF7"/><rect x="-18" y="50" width="36" height="18" rx="5" fill="#5AA6E1"/></g>
+    <g transform="translate(558 325) scale(1.25)"><rect x="-76" y="-115" width="152" height="209" rx="12" fill="#FFFCF7"/><rect x="-30" y="-129" width="60" height="32" rx="7" fill="#635AE0"/><rect x="-51" y="-63" width="32" height="30" rx="5" fill="#E57373"/><path d="M-47 -47l9 10 16-19" fill="none"/><path d="M0 -48h48" fill="none"/><rect x="-51" y="-12" width="32" height="30" rx="5" fill="#9DCFAA"/><path d="M-47 4l9 10 16-19" fill="none"/><path d="M0 3h48" fill="none"/><rect x="-51" y="39" width="32" height="30" rx="5" fill="#F2C14E"/><path d="M-47 55l9 10 16-19" fill="none"/><path d="M0 54h48" fill="none"/></g>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Quadro de tarefas com itens marcados e duas opções ao lado.">
+  <rect width="800" height="600" fill="#EEF7EF"/>
+  <circle cx="102" cy="100" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="698" cy="150" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#CDE8D4"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(306 328) scale(1.33)"><rect x="-76" y="-115" width="152" height="209" rx="12" fill="#FFFCF7"/><rect x="-30" y="-129" width="60" height="32" rx="7" fill="#635AE0"/><rect x="-51" y="-63" width="32" height="30" rx="5" fill="#E57373"/><path d="M-47 -47l9 10 16-19" fill="none"/><path d="M0 -48h48" fill="none"/><rect x="-51" y="-12" width="32" height="30" rx="5" fill="#9DCFAA"/><path d="M-47 4l9 10 16-19" fill="none"/><path d="M0 3h48" fill="none"/><rect x="-51" y="39" width="32" height="30" rx="5" fill="#F2C14E"/><path d="M-47 55l9 10 16-19" fill="none"/><path d="M0 54h48" fill="none"/></g>
+    <g transform="translate(551 329) scale(1.02)"><rect x="-83" y="-56" width="166" height="37" rx="9" fill="#9DCFAA"/><rect x="-83" y="11" width="166" height="37" rx="9" fill="#5AA6E1"/><circle cx="-59" cy="-37" r="8" fill="#FFFCF7"/><circle cx="-59" cy="30" r="8" fill="#FFFCF7"/><path d="M-35 -37h92" fill="none"/><path d="M-35 30h92" fill="none"/></g>
+  </g>
+</svg>

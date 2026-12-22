@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Calendário ao lado de um mapa com marcador de destino.">
+  <rect width="800" height="600" fill="#F4F1FD"/>
+  <circle cx="686" cy="96" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="114" cy="146" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#E9E1F5"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(315 329) scale(1.4)"><rect x="-113" y="-92" width="226" height="173" rx="12" fill="#FFFCF7"/><rect x="-113" y="-92" width="226" height="43" rx="12" fill="#635AE0"/><path d="M-58-110V-78M58-110V-78" fill="none"/><rect x="-83" y="-20" width="30" height="26" rx="5" fill="#E5DFF8"/><rect x="-38" y="-20" width="30" height="26" rx="5" fill="#E5DFF8"/><rect x="8" y="-20" width="30" height="26" rx="5" fill="#E5DFF8"/><rect x="53" y="-20" width="30" height="26" rx="5" fill="#E5DFF8"/><rect x="-83" y="25" width="30" height="26" rx="5" fill="#E5DFF8"/><rect x="-38" y="25" width="30" height="26" rx="5" fill="#E5DFF8"/><rect x="8" y="25" width="30" height="26" rx="5" fill="#F2C14E"/><rect x="53" y="25" width="30" height="26" rx="5" fill="#E5DFF8"/></g>
+    <g transform="translate(565 336) scale(1.18)"><path d="M0 54Q-50 0-50-26A50 50 0 0 1 50-26Q50 0 0 54Z" fill="#E57373"/><circle cx="0" cy="-25" r="15" fill="#FFFCF7"/></g>
+  </g>
+</svg>

@@ -1,0 +1,1 @@
+import{R as o,ma as t}from"./chunk-SMDOGPUR.js";var i=class a{ativo=t(!1);aberto=t(!1);alternarAtivacao(){let e=!this.ativo();this.ativo.set(e),this.aberto.set(!1)}static \u0275fac=function(r){return new(r||a)};static \u0275prov=o({token:a,factory:a.\u0275fac,providedIn:"root"})};export{i as a};

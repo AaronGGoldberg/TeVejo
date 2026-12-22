@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Abajur aceso e controle de intensidade.">
+  <rect width="800" height="600" fill="#FFF6E6"/>
+  <circle cx="686" cy="96" r="42" fill="#FFFFFF" opacity=".46"/><circle cx="114" cy="146" r="12" fill="#F5D170" opacity=".68"/>
+  <path d="M0 465H800V600H0Z" fill="#F5E0B4"/>
+  <ellipse cx="400" cy="501" rx="276" ry="31" fill="#1D1A3A" opacity=".09"/>
+  <g stroke="#1D1A3A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(292 323) scale(1.6)"><path d="M-17-92H17L56-8H-56Z" fill="#F2C14E"/><path d="M0-8V80M-49 81H49" fill="none"/><circle cx="0" cy="-95" r="6" fill="#E57373"/></g>
+    <g transform="translate(531 370) scale(1.13)"><rect x="-92" y="-24" width="184" height="47" rx="22" fill="#FFFCF7"/><path d="M-67 -1h134" fill="none"/><circle cx="23" cy="-1" r="17" fill="#635AE0"/></g>
+  </g>
+</svg>
