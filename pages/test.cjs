@@ -17,6 +17,11 @@ const assert = require("node:assert/strict");
     );
     await page.goto(url);
     await page.waitForSelector("app-root > *");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(url + "#/sobre-nos");
+    const photo = page.locator(".foto-gatilho");
+    await photo.waitFor();
+    assert(await photo.isDisabled());
     await page.click("#open");
     await page.getByRole("button", { name: "Moderação", exact: true }).click();
     await page.waitForFunction(
@@ -74,6 +79,21 @@ const assert = require("node:assert/strict");
       await page.waitForTimeout(450);
       console.log(path, (await page.locator("body").innerText()).slice(-90));
     }
+    await photo.waitFor();
+    assert(await photo.isEnabled());
+    const gui = page.locator(".gui-voando");
+    for (let n = 0; n < 6; n++) await photo.click();
+    assert(await gui.isHidden());
+    await photo.click();
+    await gui.click();
+    await page.getByRole("button", {name: "Prosseguir"}).click();
+    await page.locator(".bastidores-etapas h3").first().waitFor({timeout: 4500});
+    const story = require("../src/backend_django/principal/bastidores.json");
+    assert.deepEqual(await page.locator(".bastidores-etapas h3").allTextContents(),
+      story.capitulos.map(c => c.titulo));
+    assert.equal(await page.locator(".bastidores-ferramenta").count(),
+      story.grupos.flatMap(g => g.itens).length);
+    console.log("Bastidores OK");
     console.log(errors.slice(0, 10));
     assert.equal(errors.length, 0);
   } finally {

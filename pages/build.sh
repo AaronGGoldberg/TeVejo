@@ -17,7 +17,7 @@ tar -C src/backend_django --exclude=.venv --exclude=media --exclude='*.sqlite3' 
 )
 cd "$work/front"
 python "$root/pages/preparar.py"
-cp "$root/pages/demo.js" public/
+cp "$root/pages/demo.js" "$root/pages/404.html" "$work/back/principal/bastidores.json" public/
 if [[ -d "$root/src/frontend-angular/node_modules" ]]; then
   ln -s "$root/src/frontend-angular/node_modules" node_modules
 else
